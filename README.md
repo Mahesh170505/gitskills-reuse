@@ -58,7 +58,7 @@ Study how concentrated agent skill reuse is, which skill properties are associat
 ## Deadlines
 | Milestone | Date |
 |---|---|
-| CS 520 mid-point check-in | Nov 5, 2026 |
+| CS 520 mid-point check-in | Nov 12, 2026 |
 | CS 520 final | Dec 15, 2026 |
 | MSR abstract | Dec 18, 2026 (AoE) |
 | MSR paper | Dec 23, 2026 (AoE) |
