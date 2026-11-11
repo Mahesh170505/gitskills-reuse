@@ -11,10 +11,12 @@ These queries assume you are connected as in §1.
 **RQ1, concentration (Nishant).** Use the copy-count table `results/copy_counts_sample.csv`
 (built by `src/build_copy_counts.py`). It has one row per unique SKILL.md, and
 `copy_count` = number of distinct repos holding it. Don't count rows of `artifacts`; see §5.
+Pass `quote` and `escape` as shown: some skill names contain `"`, and DuckDB's auto-detection
+misreads them. pandas `read_csv` works with its defaults.
 
 ```sql
 SELECT copy_count, COUNT(*) AS skills
-FROM read_csv('results/copy_counts_sample.csv')
+FROM read_csv('results/copy_counts_sample.csv', quote = '"', escape = '"')
 GROUP BY copy_count ORDER BY copy_count;
 ```
 
@@ -36,7 +38,7 @@ whether to require valid front matter.
 SELECT a.file_sha, c.copy_count, a.body_chars, LENGTH(a.description) AS description_chars,
        a.frontmatter_valid, a.sibling_count, a.has_scripts
 FROM artifacts a
-JOIN read_csv('results/copy_counts_sample.csv') c USING (file_sha)
+JOIN read_csv('results/copy_counts_sample.csv', quote = '"', escape = '"') c USING (file_sha)
 WHERE a.dedup_primary = 1;
 ```
 
