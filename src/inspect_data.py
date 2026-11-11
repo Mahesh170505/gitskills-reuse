@@ -268,6 +268,126 @@ def bundled_files_question(con):
         print(f"   ({n_repos} repos, {n_rows} (repo, path) rows in total)")
 
 
+# ---------------------------------------------------------------- RQ columns / TO VERIFY items
+CODE_EXTS = "('py','sh','bash','js','mjs','cjs','ts','rb','pl','ps1','go','rs')"
+
+
+def rq_columns_and_checks(con):
+    header("RQ columns and resolution of TO VERIFY items")
+
+    show(con, "RQ2 columns: null rates among representatives", """
+        SELECT COUNT(*) AS reps,
+               ROUND(100 * AVG(CASE WHEN body_chars IS NULL THEN 1 ELSE 0 END), 1) AS body_null_pct,
+               ROUND(100 * AVG(CASE WHEN description IS NULL THEN 1 ELSE 0 END), 1) AS desc_null_pct,
+               ROUND(100 * AVG(CASE WHEN frontmatter_valid IS NULL THEN 1 ELSE 0 END), 1) AS fm_null_pct,
+               SUM(frontmatter_valid) AS fm_valid,
+               SUM(CASE WHEN sibling_count IS NULL THEN 1 ELSE 0 END) AS composition_missing,
+               SUM(CASE WHEN frontmatter_valid = 0 AND description IS NOT NULL THEN 1 ELSE 0 END)
+                   AS invalid_fm_with_description,
+               SUM(has_scripts) AS has_scripts,
+               SUM(composition_truncated) AS truncated
+        FROM artifacts WHERE dedup_primary = 1""")
+
+    show(con, "RQ3: top bundled-file extensions (representatives)", """
+        SELECT COALESCE(NULLIF(regexp_extract(lower(sb.entry_name), '\\.([a-z0-9]+)$', 1), ''),
+                        '(none)') AS ext, COUNT(*) AS files
+        FROM artifact_siblings sb
+        JOIN artifacts a ON a.repo_full_name = sb.repo_full_name AND a.path = sb.artifact_path
+        WHERE a.dedup_primary = 1 AND sb.entry_type = 'file'
+        GROUP BY ext ORDER BY files DESC LIMIT 10""")
+
+    show(con, "has_scripts vs scripts/ dir vs code-extension files (representatives)", f"""
+        WITH f AS (
+            SELECT repo_full_name, artifact_path,
+                   MAX(CASE WHEN entry_name = 'scripts' OR starts_with(entry_name, 'scripts/')
+                       THEN 1 ELSE 0 END) AS scripts_dir,
+                   MAX(CASE WHEN entry_type = 'file' AND
+                       regexp_extract(lower(entry_name), '\\.([a-z0-9]+)$', 1) IN {CODE_EXTS}
+                       THEN 1 ELSE 0 END) AS code_ext
+            FROM artifact_siblings GROUP BY ALL)
+        SELECT a.has_scripts, a.composition_truncated AS truncated,
+               COALESCE(f.scripts_dir, 0) AS scripts_dir, COALESCE(f.code_ext, 0) AS code_ext,
+               COUNT(*) AS n
+        FROM artifacts a
+        LEFT JOIN f ON f.repo_full_name = a.repo_full_name AND f.artifact_path = a.path
+        WHERE a.dedup_primary = 1 AND a.sibling_count IS NOT NULL
+        GROUP BY ALL ORDER BY ALL""")
+
+    show(con, "has_references vs references/ dir (representatives)", """
+        WITH f AS (
+            SELECT repo_full_name, artifact_path,
+                   MAX(CASE WHEN entry_name = 'references' OR starts_with(entry_name, 'references/')
+                       THEN 1 ELSE 0 END) AS refs_dir
+            FROM artifact_siblings GROUP BY ALL)
+        SELECT a.has_references, a.composition_truncated AS truncated,
+               COALESCE(f.refs_dir, 0) AS refs_dir, COUNT(*) AS n
+        FROM artifacts a
+        LEFT JOIN f ON f.repo_full_name = a.repo_full_name AND f.artifact_path = a.path
+        WHERE a.dedup_primary = 1 AND a.sibling_count IS NOT NULL
+        GROUP BY ALL ORDER BY ALL""")
+
+    show(con, "sibling_count / sibling_bytes vs artifact_siblings (representatives)", """
+        WITH t AS (
+            SELECT repo_full_name, artifact_path,
+                   SUM(CASE WHEN NOT contains(entry_name, '/') THEN 1 ELSE 0 END) AS top_level,
+                   SUM(CASE WHEN entry_type = 'file' THEN 1 ELSE 0 END) AS files,
+                   SUM(CASE WHEN entry_type = 'file' THEN entry_size ELSE 0 END) AS file_bytes
+            FROM artifact_siblings GROUP BY ALL)
+        SELECT a.composition_truncated AS truncated, COUNT(*) AS reps,
+               SUM(CASE WHEN COALESCE(t.files, 0) = a.sibling_count THEN 1 ELSE 0 END)
+                   AS count_eq_files_any_depth,
+               SUM(CASE WHEN COALESCE(t.top_level, 0) = a.sibling_count THEN 1 ELSE 0 END)
+                   AS count_eq_top_level_entries,
+               SUM(CASE WHEN COALESCE(t.file_bytes, 0) = a.sibling_bytes THEN 1 ELSE 0 END)
+                   AS bytes_eq_file_bytes
+        FROM artifacts a
+        LEFT JOIN t ON t.repo_full_name = a.repo_full_name AND t.artifact_path = a.path
+        WHERE a.dedup_primary = 1 AND a.sibling_count IS NOT NULL
+        GROUP BY 1 ORDER BY 1""")
+
+    show(con, "non-representative rows with enrichment vs their representative", """
+        SELECT COUNT(*) AS rows,
+               SUM(CASE WHEN a.content = p.content THEN 1 ELSE 0 END) AS same_text,
+               SUM(CASE WHEN a.body_chars = p.body_chars
+                         AND a.frontmatter_valid IS NOT DISTINCT FROM p.frontmatter_valid
+                        THEN 1 ELSE 0 END) AS same_parse,
+               SUM(CASE WHEN a.sibling_count IS NOT DISTINCT FROM p.sibling_count
+                         AND a.sibling_bytes IS NOT DISTINCT FROM p.sibling_bytes
+                         AND a.composition_truncated IS NOT DISTINCT FROM p.composition_truncated
+                        THEN 1 ELSE 0 END) AS same_composition,
+               SUM(CASE WHEN a.repo_full_name = p.repo_full_name THEN 1 ELSE 0 END) AS same_repo,
+               MIN(a.discovered_at)[:10] AS first_disc, MAX(a.discovered_at)[:10] AS last_disc,
+               MIN(p.discovered_at)[:10] AS rep_first_disc, MAX(p.discovered_at)[:10] AS rep_last_disc
+        FROM artifacts a JOIN artifacts p ON p.file_sha = a.file_sha AND p.dedup_primary = 1
+        WHERE a.dedup_primary = 0 AND (a.content IS NOT NULL OR a.sibling_count IS NOT NULL)""")
+    show(con, "...those whose composition differs", """
+        SELECT a.file_sha, a.repo_full_name, a.sibling_count, a.composition_truncated,
+               p.repo_full_name AS rep_repo, p.sibling_count AS rep_sibling_count,
+               p.composition_truncated AS rep_truncated
+        FROM artifacts a JOIN artifacts p ON p.file_sha = a.file_sha AND p.dedup_primary = 1
+        WHERE a.dedup_primary = 0 AND a.sibling_count IS NOT NULL
+          AND NOT (a.sibling_count IS NOT DISTINCT FROM p.sibling_count
+                   AND a.sibling_bytes IS NOT DISTINCT FROM p.sibling_bytes
+                   AND a.composition_truncated IS NOT DISTINCT FROM p.composition_truncated)""")
+
+    show(con, "repos without metadata", """
+        SELECT COUNT(*) AS repos,
+               SUM(CASE WHEN owner IS NULL THEN 1 ELSE 0 END) AS null_owner,
+               SUM(CASE WHEN COALESCE(language, created_at, pushed_at, license, description)
+                        IS NOT NULL THEN 1 ELSE 0 END) AS any_other_field_set,
+               (SELECT COUNT(*) FROM artifacts a JOIN repos r ON r.full_name = a.repo_full_name
+                 WHERE r.stars IS NULL) AS artifact_rows,
+               (SELECT SUM(a.dedup_primary) FROM artifacts a JOIN repos r
+                   ON r.full_name = a.repo_full_name WHERE r.stars IS NULL) AS representatives
+        FROM repos WHERE stars IS NULL""")
+
+    show(con, "repo identity checks", """
+        SELECT (SELECT COUNT(*) FROM (SELECT lower(full_name) FROM repos GROUP BY 1
+                                      HAVING COUNT(*) > 1)) AS case_insensitive_dupes,
+               (SELECT COUNT(*) FROM repos WHERE owner IS NOT NULL
+                  AND owner <> split_part(full_name, '/', 1)) AS owner_mismatch""")
+
+
 def main():
     db_path = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_DB
     if not db_path.exists():
@@ -277,6 +397,7 @@ def main():
     profile_tables(con)
     data_notes_facts(con)
     bundled_files_question(con)
+    rq_columns_and_checks(con)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,68 @@ A guide to the dataset for building analyses. Every number here is from the **sa
 was produced by [`src/inspect_data.py`](../src/inspect_data.py) (run `python src/inspect_data.py`).
 Items marked **TO VERIFY** are not confirmed yet.
 
+## Which columns for which RQ
+
+These queries assume you are connected as in §1.
+
+**RQ1, concentration (Nishant).** Use the copy-count table `results/copy_counts_sample.csv`
+(built by `src/build_copy_counts.py`). It has one row per unique SKILL.md, and
+`copy_count` = number of distinct repos holding it. Don't count rows of `artifacts`; see §5.
+
+```sql
+SELECT copy_count, COUNT(*) AS skills
+FROM read_csv('results/copy_counts_sample.csv')
+GROUP BY copy_count ORDER BY copy_count;
+```
+
+**RQ2, skill properties (Naraen).** All of these are on `artifacts` and are **filled only for
+representative rows (`dedup_primary = 1`)**. The other copies are NULL, which is why §2 shows
+about 56% null. **Always filter `dedup_primary = 1`** (13,000 rows, one per skill, sample).
+
+| Property | Column | % null among representatives (sample) |
+|---|---|---:|
+| Skill length | `body_chars` (body characters after front matter) | 0.0 |
+| Description length | `LENGTH(description)`. There is no stored length column. | 12.0 |
+| Front-matter validity | `frontmatter_valid` (1 for 11,291 of 13,000) | 0.0 |
+| Bundled files | `sibling_count`, `sibling_bytes`, `has_scripts`, `has_references` | 0.08 (10 skills) |
+
+`description` can be set even when `frontmatter_valid = 0`, for 149 skills (sample). Decide
+whether to require valid front matter.
+
+```sql
+SELECT a.file_sha, c.copy_count, a.body_chars, LENGTH(a.description) AS description_chars,
+       a.frontmatter_valid, a.sibling_count, a.has_scripts
+FROM artifacts a
+JOIN read_csv('results/copy_counts_sample.csv') c USING (file_sha)
+WHERE a.dedup_primary = 1;
+```
+
+**RQ3, scripts (Mohammed).** Use `artifacts.has_scripts` (1 for 1,326 of 13,000
+representatives, sample). For your own rule, use `artifact_siblings` and take the file
+extension from `entry_name` where `entry_type = 'file'`. The top extensions among
+representatives are `md` 19,249, `py` 4,261, `json` 2,657, `js` 963, `ts` 926 and `sh` 915
+(sample).
+
+**Limitation:** bundled files are recorded for the representative copy only (§6, §11). Results
+describe one copy per unique skill, not every copy.
+
+```sql
+SELECT regexp_extract(lower(sb.entry_name), '\.([a-z0-9]+)$', 1) AS ext, COUNT(*) AS files
+FROM artifact_siblings sb
+JOIN artifacts a ON a.repo_full_name = sb.repo_full_name AND a.path = sb.artifact_path
+WHERE a.dedup_primary = 1 AND sb.entry_type = 'file'
+GROUP BY ext ORDER BY files DESC;
+```
+
+**TO VERIFY (unresolved): the exact rule behind `has_scripts`.** It isn't documented.
+In the sample:
+- Every flagged folder contains a code-extension file (`py`, `sh`, `js`, `ts`, `go`, `rs`, …).
+- 329 flagged, untruncated folders have no `scripts/` directory.
+- 55 untruncated folders that contain code-extension files are **not** flagged.
+
+`has_references` is not simply "has a `references/` dir" either: 1,112 untruncated folders
+are flagged without one. Define your own rule from `artifact_siblings` if precision matters.
+
 ## 1. Opening the data
 
 The sample is one **SQLite** file (not Parquet): `data/sample/agent_skills_sample.db` (277 MB,
@@ -71,8 +133,11 @@ representatives. History is a sample of rows, hence 89.9% null.
 | `created_at`, `pushed_at` | VARCHAR | ISO timestamps | 0.3 |
 | `metadata_fetched` | BIGINT | 1 for all rows | 0.0 |
 
-The same 37 repos (0.3%) have no metadata at all, although `metadata_fetched = 1`. **TO
-VERIFY:** probably deleted or private by the time metadata was fetched.
+The same 37 repos (0.3%) have only `full_name` and `owner`, with every other field NULL,
+although `metadata_fetched = 1`. They hold 67 `artifacts` rows and 5 representatives (sample).
+**TO VERIFY (unresolved):** the dataset doesn't record why. Deleted, private or renamed by
+fetch time is plausible but unconfirmed. Treat their stars, language and fork status as
+unknown, not zero.
 
 ### `artifact_siblings` (primary key `repo_full_name, artifact_path, entry_name`)
 
@@ -120,8 +185,10 @@ WHERE a.dedup_primary = 1;
 ## 5. Repository ID
 
 - A repo is identified by `artifacts.repo_full_name` = `repos.full_name` (`owner/name`).
-  There is no numeric ID. **TO VERIFY:** renamed or transferred repos may appear under their
-  new name only.
+  There is no numeric ID. `owner` always equals the part of `full_name` before the `/`
+  (0 mismatches), and no two repos differ only in letter case (0, sample).
+  **TO VERIFY (unresolved):** the dataset can't show whether a renamed or transferred repo
+  could appear under two names. Without a stable ID this can't be checked.
 - **One repo can hold the same SKILL.md at several paths.** In the sample this affects 1,708
   hashes, 869 repos and 3,067 (hash, repo) pairs, with up to 96 paths in one repo.
 - Consequence: raw rows = 29,786, but the sum of distinct-repo counts per hash = 23,413
@@ -136,12 +203,18 @@ WHERE a.dedup_primary = 1;
 - **Recorded only for the representative copy (`dedup_primary = 1`).** In the sample,
   composition exists for 12,990 of 13,000 representatives and only 16 of 16,786
   non-representative rows. `artifact_siblings` has 47,816 rows for representatives and 13 rows
-  (4 files) for non-representatives. **TO VERIFY:** why those 16 non-representative rows have
-  data.
-- `artifact_siblings` lists nested entries: 37,565 of 47,829 `entry_name`s contain `/`. So
-  the row count is larger than `sibling_count`. For example, `sibling_count = 1` corresponds
-  to 1,799 skills with 2,507 sibling rows. **TO VERIFY:** we think `sibling_count` counts
-  top-level entries only.
+  (4 files) for non-representatives.
+- **Resolved:** the 16 non-representative rows carry text and parse results identical to
+  their representative (16 of 16 match). Composition matches for 14 of 16. The exceptions
+  are `0043c940…`, which has a different file count (§11), and `014e4053…`, which differs
+  only in `composition_truncated`. All 16 were discovered on Jul 12–14, before their representatives
+  (Jul 20). That suggests left-over enrichment from an earlier pass, but the dataset doesn't
+  say so. Filtering `dedup_primary = 1` excludes them, so nothing is double-counted.
+- `artifact_siblings` lists nested entries and folders: 37,565 of 47,829 `entry_name`s
+  contain `/`, and 8,783 rows are `dir`.
+- **Resolved:** `sibling_count` = number of **files** at any depth (`entry_type = 'file'`),
+  and `sibling_bytes` = sum of their `entry_size`. Both match for 11,235 of 11,235
+  untruncated representatives (sample). Folders are not counted.
 - 8,530 of 13,000 representatives bundle nothing (`sibling_count = 0`, sample).
 
 ## 7. Forks
@@ -200,6 +273,7 @@ representative copy only.
 | Hashes present in 2+ repos | 2,854 |
 | …with composition data in 2+ repos | 12 (0.4%) |
 | …with `artifact_siblings` rows in 2+ repos | 4 |
+| Representatives whose listing is truncated (`composition_truncated = 1`) | 1,755 of 12,990 |
 | Copies in those 2,854 groups (distinct repos) | 13,267 |
 | …with composition data | 2,862 (21.6%) |
 
