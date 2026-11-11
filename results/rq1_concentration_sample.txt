@@ -1,0 +1,14 @@
+[sample] RQ1: concentration of skill reuse
+[sample] input: results/copy_counts_sample.csv
+[sample] unique skills = 13,000; occurrences (SUM copy_count, distinct repos) = 23,413
+
+[sample] copy count: mean 1.80, median 1, 90th percentile 3, 99th percentile 14, max 132
+[sample] single-copy skills: 10,146 of 13,000 = 78.0% of skills, holding 43.3% of occurrences
+[sample] top 1% of skills (130 skills, copy count >= 14) hold 18.8% of occurrences
+[sample] top 10% of skills (1,300 skills, copy count >= 3) hold 42.6% of occurrences
+[sample] Gini coefficient of copy counts: 0.405
+
+[sample] Notes: an occurrence is one skill in one repository. Copy counts are lower bounds
+[sample]   (GitHub code search covers default branches only and misses most forks; see
+[sample]   docs/data_notes.md section 10). Identical files can also come from shared templates
+[sample]   or scaffolding tools rather than deliberate reuse (Risk 3).
