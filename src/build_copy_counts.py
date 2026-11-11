@@ -8,11 +8,14 @@ Columns rep_* and the skill properties come from the representative copy
 After writing the CSV the script validates it (Task 7): no null hashes, every count at
 least 1, totals match the raw data, and 3 hashes are re-counted from their raw rows.
 
-The database is opened read-only through DuckDB's sqlite extension.
+Input is either the SQLite database (opened read-only through DuckDB's sqlite extension)
+or a directory of the Hugging Face Parquet mirror, with one subfolder per table
+(artifacts/, repos/). The SQL is the same for both.
 
 Usage (from the repo root):
-    python src/build_copy_counts.py                      # sample
-    python src/build_copy_counts.py --dataset full --db path/to/full.db
+    python src/build_copy_counts.py                      # sample (SQLite)
+    python src/build_copy_counts.py --dataset full --parquet-dir data/full \
+        --out data/full/copy_counts_full.csv             # full (Parquet)
 """
 
 import argparse
@@ -64,8 +67,16 @@ ORDER BY c.copy_count DESC, c.file_sha
 """
 
 
-def connect(db_path):
+def connect(db_path=None, parquet_dir=None):
     con = duckdb.connect()
+    if parquet_dir is not None:
+        # spill to the (git-ignored) data folder, not the current directory
+        tmp = parquet_dir / "duckdb_tmp"
+        con.execute(f"SET temp_directory = '{tmp}'")
+        for table in ("artifacts", "repos"):
+            files = parquet_dir / table / "*.parquet"
+            con.execute(f"CREATE VIEW {table} AS SELECT * FROM read_parquet('{files}')")
+        return con
     con.execute("INSTALL sqlite; LOAD sqlite;")
     con.execute(f"ATTACH '{db_path}' AS s (TYPE sqlite, READ_ONLY)")
     con.execute("USE s")
@@ -184,16 +195,22 @@ def spot_check(con, label):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
+    parser.add_argument("--parquet-dir", type=Path, default=None,
+                        help="read the Parquet mirror from this folder instead of --db")
     parser.add_argument("--dataset", choices=["sample", "full"], default="sample")
     parser.add_argument("--out", type=Path, default=None,
                         help="default: results/copy_counts_<dataset>.csv")
     args = parser.parse_args()
-    if not args.db.exists():
+    if args.parquet_dir is not None:
+        args.parquet_dir = args.parquet_dir.resolve()
+        if not (args.parquet_dir / "artifacts").is_dir():
+            sys.exit(f"No artifacts/ folder in {args.parquet_dir}")
+    elif not args.db.exists():
         sys.exit(f"Database not found: {args.db}")
     out_path = (args.out or ROOT / "results" / f"copy_counts_{args.dataset}.csv").resolve()
 
     start = time.perf_counter()
-    con = connect(args.db)
+    con = connect(args.db, args.parquet_dir)
     n = build(con, args.dataset, out_path)
     built = time.perf_counter() - start
     print(f"[{args.dataset}] wrote {n:,} rows to {out_path.relative_to(ROOT)} "
