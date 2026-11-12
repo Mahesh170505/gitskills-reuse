@@ -17,7 +17,7 @@
 - **Mohammed**: RQ3 scripts, extension map, script categorization, timeline tracking
 
 ## Risks: status
-1. **Memory**: sample runs in seconds. Full dataset: *[Mahesh: size / run time / peak memory]*
-2. **Schema**: **came up.** Data is SQLite, not Parquet. Bundled files are recorded only for one copy. 13.5% of folder listings are truncated. Metric definitions adjusted, and a sensitivity run excludes truncated folders.
+1. **Memory**: did not come up. Copy counts on the full dataset (6.5 GB Parquet) ran in about 3 s at 2.4 GB peak memory on a 16 GB laptop, so batching isn't needed (`results/full_run_log.md`).
+2. **Schema**: **came up.** The sample is SQLite, not Parquet. Bundled files are recorded only for one copy. 13.5% of folder listings are truncated. Metric definitions adjusted, and a sensitivity run excludes truncated folders.
 3. **Copy count ≠ reuse**: **came up.** 9 of RQ3's top 30 look like one generated collection. We'll label templates/scaffolding and re-run without them.
 4. **Readability**: not reached yet (RQ2, after midterm). Plan unchanged.

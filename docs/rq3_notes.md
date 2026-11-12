@@ -1,17 +1,20 @@
 # RQ3 notes (sample), Mohammed
 
 All numbers below are from `src/rq3_scripts.py` on the **sample** (`results/rq3_*_sample.*`).
-The copy counts are **interim**: the script computed them itself because Mahesh's table doesn't exist yet. Re-run with `--copy-counts` once it does.
+Copy counts come from Mahesh's table, `results/copy_counts_sample.csv` (`src/build_copy_counts.py`).
+
+Run: `python src/rq3_scripts.py --label sample`
+Full dataset: `python src/rq3_scripts.py --label full --parquet-dir data/full`. This needs the `artifacts/` and
+`artifact_siblings/` Parquet folders plus `data/full/copy_counts_full.csv`. Mahesh's full run so far downloaded
+`artifacts/` and `repos/` only, so `artifact_siblings/` still has to be downloaded.
 
 ## Data findings the team needs to know
 
-1. **Bundled files are recorded only for the representative copy.** `artifact_siblings` holds rows only for the
-   `dedup_primary = 1` row of each SKILL.md. This answers Mahesh's task "can identical copies bundle different
-   files?": **the dataset can't tell us**. RQ3 labels each skill by its representative's folder. This goes in threats to validity.
-2. **The sample is SQLite, not Parquet.** It's `agent_skills_sample.db`, 277 MB (the full dataset is 41 GB). Our plan assumed Parquet + DuckDB (Risk 2).
-3. **Our "occurrences = sum of copy counts" rule needs one clarification.** The sample has 29,786 file rows,
-   but the sum of distinct-repo copy counts is 23,413. The 6,373 difference comes from the same SKILL.md appearing more than once *inside one repo*.
-   If an occurrence is "one skill in one repository", the total is 23,413. That matters for Nishant's RQ1 shares.
+1. **Bundled files are recorded only for the representative copy** (agrees with `docs/data_notes.md` §6 and §11).
+   RQ3 labels each skill by its representative's folder. This goes in threats to validity.
+2. **The sample is SQLite; the full mirror is Parquet.** The script reads either one.
+3. **Occurrences = 23,413 in the sample, not 29,786 rows.** The same SKILL.md can sit at several paths in one repo
+   (`docs/data_notes.md` §5). Mahesh's table counts distinct repos, matching our rule.
 4. **The folder listing is truncated for 1,755 of 13,000 skills (13.5%)** (`composition_truncated = 1`, folders above
    the listing cap). Most of these sit at `location_class = other`, often whole-repo folders. RQ3 reports a sensitivity run without them.
    10 skills have no listing at all and are dropped.
@@ -28,7 +31,7 @@ The copy counts are **interim**: the script computed them itself because Mahesh'
 - Test: two-sided Mann-Whitney U on copy counts, with Cliff's delta = 2U/(n1·n2) − 1 (positive means script skills are copied more).
   The script uses `src/stats_utils.py` once Nishant's version exists. Until then it uses a scipy fallback.
 
-## Preliminary results (sample, interim copy counts)
+## Preliminary results (sample)
 
 | | Skills | Share |
 |---|---:|---:|

@@ -1,6 +1,8 @@
 {
   "dataset": "sample",
-  "copy_counts_source": "INTERIM (computed here; replace with Mahesh's table)",
+  "copy_counts_source": "results/copy_counts_sample.csv",
+  "input": "sqlite",
+  "run_seconds": 17.4,
   "stats_source": "local fallback (scipy)",
   "unique_skills_total": 13000,
   "unique_skills_unfetched_listing_dropped": 10,

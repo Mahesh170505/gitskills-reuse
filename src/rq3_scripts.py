@@ -5,12 +5,17 @@ Unit of analysis: one row per unique SKILL.md (the dataset's representative row,
 dedup_primary = 1). Bundled files are only recorded for that representative, so a
 skill's label describes the representative's folder (see "Threats" in the summary).
 
-Usage (from the repo root):
-    python src/rq3_scripts.py --db data/sample/agent_skills_sample.db --label sample
-    python src/rq3_scripts.py --db <full.db> --label full --copy-counts results/copy_counts_full.csv
+Copy counts come from Mahesh's table (src/build_copy_counts.py), never recomputed here:
+    sample: results/copy_counts_sample.csv (committed)
+    full:   data/full/copy_counts_full.csv (too big for Git; build it with build_copy_counts.py)
 
---copy-counts should point at Mahesh's table (columns: file_sha, copy_count). Until that
-exists, the script computes an INTERIM count itself and marks every output as interim.
+Usage (from the repo root):
+    python src/rq3_scripts.py --label sample
+    python src/rq3_scripts.py --label full --parquet-dir data/full
+
+The sample is read from the SQLite file with Python's built-in sqlite3. The full dataset is
+read from the Hugging Face Parquet mirror with DuckDB; it needs the artifacts/ and
+artifact_siblings/ folders. The SQL is the same for both.
 
 This script only reads file names and sizes. It never runs any bundled file.
 """
@@ -19,6 +24,7 @@ import json
 import os
 import sqlite3
 import sys
+import time
 
 import pandas as pd
 
@@ -73,44 +79,70 @@ def classify_file(name, content, ext_map):
     return ext, cat, kind
 
 
+# ---------------------------------------------------------------- data access
+def connect(db_path=None, parquet_dir=None):
+    """Return a function that runs one SQL query and gives back a pandas DataFrame."""
+    if parquet_dir:
+        import duckdb
+        con = duckdb.connect()
+        con.execute(f"SET temp_directory = '{os.path.join(parquet_dir, 'duckdb_tmp')}'")
+        for table in ("artifacts", "artifact_siblings"):
+            folder = os.path.join(parquet_dir, table)
+            if not os.path.isdir(folder):
+                sys.exit(f"Missing {folder}: download the {table} Parquet files first.")
+            con.execute(f"CREATE VIEW {table} AS SELECT * FROM "
+                        f"read_parquet('{os.path.join(folder, '*.parquet').replace(os.sep, '/')}')")
+        return lambda sql: con.execute(sql).df()
+    if not os.path.exists(db_path):
+        sys.exit(f"Database not found: {db_path}")
+    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)  # read-only
+    return lambda sql: pd.read_sql(sql, con)
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--db", required=True)
     ap.add_argument("--label", required=True, choices=["sample", "full"])
-    ap.add_argument("--copy-counts", help="Mahesh's table: CSV with file_sha, copy_count")
+    ap.add_argument("--db", default=os.path.join(REPO, "data", "sample", "agent_skills_sample.db"),
+                    help="SQLite file (sample)")
+    ap.add_argument("--parquet-dir", help="Parquet mirror folder (full); used instead of --db")
+    ap.add_argument("--copy-counts", help="Mahesh's table (default depends on --label)")
     ap.add_argument("--ext-map", default=os.path.join(REPO, "docs", "extension_map.csv"))
     ap.add_argument("--out", default=os.path.join(REPO, "results"))
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
-    con = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)
+    if args.copy_counts is None:
+        args.copy_counts = (os.path.join(REPO, "results", "copy_counts_sample.csv")
+                            if args.label == "sample"
+                            else os.path.join(REPO, "data", "full", "copy_counts_full.csv"))
+    if not os.path.exists(args.copy_counts):
+        sys.exit(f"Copy-count table not found: {args.copy_counts}. "
+                 "Run src/build_copy_counts.py first (see docs/data_notes.md).")
+    start = time.perf_counter()
+    query = connect(args.db, args.parquet_dir)
     ext_map = load_extension_map(args.ext_map)
 
     # 1. One row per unique SKILL.md (the representative).
-    skills = pd.read_sql(
+    skills = query(
         """SELECT file_sha, repo_full_name, path, name, composition_fetched,
                   composition_truncated, has_scripts AS dataset_has_scripts
-           FROM artifacts WHERE dedup_primary = 1""", con)
+           FROM artifacts WHERE dedup_primary = 1""")
 
-    # 2. Copy counts: Mahesh's table if given, otherwise an interim count.
-    if args.copy_counts:
-        cc = pd.read_csv(args.copy_counts, usecols=["file_sha", "copy_count"])
-        interim = False
-    else:
-        cc = pd.read_sql(
-            """SELECT file_sha, COUNT(DISTINCT repo_full_name) AS copy_count
-               FROM artifacts GROUP BY file_sha""", con)
-        interim = True
+    # 2. Copy counts from Mahesh's table (one row per file_sha).
+    cc = pd.read_csv(args.copy_counts, usecols=["file_sha", "copy_count"])
     skills = skills.merge(cc, on="file_sha", how="left", validate="one_to_one")
-    assert skills.copy_count.notna().all() and (skills.copy_count >= 1).all()
+    assert skills.copy_count.notna().all() and (skills.copy_count >= 1).all(), \
+        "copy-count table doesn't cover every skill: is it from the same dataset?"
 
     # 3. Classify every bundled file (files only; directories are skipped).
-    files = pd.read_sql(
-        """SELECT repo_full_name, artifact_path AS path, entry_name, content
-           FROM artifact_siblings WHERE entry_type = 'file'""", con)
-    cls = [classify_file(n, c, ext_map) for n, c in zip(files.entry_name, files.content)]
+    # Only the first 2 characters of each file are read, to spot a "#!" line.
+    files = query(
+        """SELECT repo_full_name, artifact_path AS path, entry_name,
+                  substr(content, 1, 2) AS first_chars
+           FROM artifact_siblings WHERE entry_type = 'file'""")
+    cls = [classify_file(n, c, ext_map) for n, c in zip(files.entry_name, files.first_chars)]
     files["ext"], files["category"], files["kind"] = zip(*cls) if cls else ([], [], [])
-    files = files.drop(columns="content")
+    files = files.drop(columns="first_chars")
 
     # Extension inventory (task: list every bundled file extension with its count).
     inv = (files.groupby(["ext", "category", "kind"]).size().rename("n_files").reset_index()
@@ -191,7 +223,9 @@ def main():
     agree = pd.crosstab(analysed.rq3_label == "scripts", analysed.dataset_has_scripts == 1)
     summary = {
         "dataset": args.label,
-        "copy_counts_source": args.copy_counts or "INTERIM (computed here; replace with Mahesh's table)",
+        "copy_counts_source": os.path.relpath(args.copy_counts, REPO).replace(os.sep, "/"),
+        "input": "parquet" if args.parquet_dir else "sqlite",
+        "run_seconds": round(time.perf_counter() - start, 1),
         "stats_source": STATS_SOURCE,
         "unique_skills_total": len(skills),
         "unique_skills_unfetched_listing_dropped": n_unfetched,
@@ -214,8 +248,6 @@ def main():
         json.dump(summary, f, indent=2, default=str)
     print(json.dumps({k: v for k, v in summary.items() if k != "unmapped_extensions"},
                      indent=2, default=str))
-    if interim:
-        print("\nNOTE: copy counts are INTERIM. Re-run with --copy-counts once Mahesh's table exists.")
 
 
 if __name__ == "__main__":
