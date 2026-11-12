@@ -1,0 +1,77 @@
+# Full-dataset run log (Task 9, minimal)
+
+The first run of `src/build_copy_counts.py` on the **full** GitSkills dataset, on 2026-11-10.
+Every number below is a **full**-dataset number unless it is labeled otherwise.
+
+## Input
+
+| Item | Value |
+|---|---|
+| Source | Hugging Face Parquet mirror `mvaccargiu/gitskills`, revision `ebab17454a7c236f8f26b183567f1a126f42e3f8` |
+| Tables downloaded | `artifacts` (31 files) and `repos` (1 file) only. `artifact_siblings` and `mining_runs` were not downloaded. |
+| Download size | 6,468,877,464 bytes (6.47 GB, 6.3 GiB on disk) |
+| Local path | `data/full/artifacts/*.parquet`, `data/full/repos/*.parquet` (git-ignored) |
+| Download time | 264 s, with 0 failed files |
+| Integrity | SHA-256 of all 32 files matches the Hugging Face LFS checksums (0 mismatches) |
+| Schema | Same column names, order and types as the sample SQLite for every table (checked against the dataset card) |
+
+## Command
+
+```bash
+/usr/bin/time -l python src/build_copy_counts.py --dataset full --parquet-dir data/full \
+    --out data/full/copy_counts_full.csv
+```
+
+The script version is the one in the commit that adds this log. That commit adds the
+`--parquet-dir` option; the SQL is unchanged from the sample run.
+
+## Environment
+
+Apple M1 Pro (8 cores), 16 GB RAM, macOS 27.0.1 (arm64), Python 3.14.4, DuckDB 2.0.0.
+About 127 GB of disk was free before the download and 120 GB after.
+
+## Run time and memory
+
+| Measure | Value |
+|---|---:|
+| Build and write the CSV | 1.5 s |
+| Build, write and validate (script total) | 2.6 s |
+| Wall-clock time including Python start-up (`time -l` real) | 2.81 s |
+| Peak resident memory (`time -l`) | 2,567,274,496 bytes (2.39 GiB) |
+| Peak memory footprint (`time -l`) | 2,271,595,280 bytes (2.12 GiB) |
+| DuckDB spill to disk | none (`data/full/duckdb_tmp` was not created) |
+
+Batching (Task 11) is **not needed** for this step: peak memory is about 15% of RAM.
+
+## Output
+
+| Item | Value |
+|---|---|
+| File | `data/full/copy_counts_full.csv` (git-ignored, **not committed**) |
+| Size | 303,038,860 bytes (303 MB). That is above GitHub's 100 MB per-file limit, so it can't be committed as-is. |
+| Rows (unique skills) | 1,877,981 |
+| Raw (repo, path) rows | 3,797,117 |
+| Occurrences (SUM `copy_count`, distinct repos) | 3,127,142 |
+| `copy_count` range | 1 to 951 |
+| Most-copied skill | `5be498e2…` (`frontend-design`): 951 repos, 1,245 rows, 897 owners |
+
+The row and unique-skill counts match the dataset README's full totals (3,797,117 files,
+1,877,981 distinct contents).
+
+## Validation (all PASS)
+
+| Check | Result |
+|---|---|
+| Rows = distinct `file_sha` in raw data | 1,877,981 = 1,877,981 |
+| `file_sha` unique, none null or empty | 0 duplicates, 0 null |
+| Every `copy_count` ≥ 1 | min 1 |
+| `row_count` ≥ `copy_count`; 1 ≤ `owner_count` ≤ `copy_count` | 0 violations |
+| SUM(`copy_count`) = distinct (sha, repo) pairs | 3,127,142 = 3,127,142 |
+| SUM(`row_count`) = raw rows | 3,797,117 = 3,797,117 |
+| `copy_count` matches an independent recount | 0 mismatches |
+| Every hash has its `dedup_primary = 1` representative | 1,877,981 of 1,877,981 |
+| Spot checks (same 3 hashes as the sample run) | All MATCH, with the same counts as in the sample (1/1/1, 3/11/3, 7/7/6) |
+
+## Failures
+
+None. The download, build and validation all exited 0.
