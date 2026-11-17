@@ -11,7 +11,7 @@ git clone https://github.com/giuseppedestefanis/gitskills-sample data/sample
 unzip data/sample/agent_skills_sample.zip -d data/sample
 ```
 
-The `data/` folder is not committed to Git.
+The `data/` folder is not committed to Git
 
 ## Structure
 - `notebooks/`: exploration
