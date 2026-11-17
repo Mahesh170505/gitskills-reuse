@@ -38,7 +38,7 @@ Study how concentrated agent skill reuse is, which skill properties are associat
 | Check the schema and define the analysis population | Mahesh Ganesh | Midpoint |
 | RQ1: Reuse concentration | Nishant Nambiar | Started |
 | RQ2: Skill properties and reuse | Naraen Gopalakrishnan | Not started |
-| RQ3: Bundled scripts | Mohammed Maklai | Not started |
+| RQ3: Bundled scripts | Mohammed Maklai | Started |
 | Run final analyses on the full dataset | TBD | Not started |
 | Write the paper and replication package | TBD | Not started |
 
