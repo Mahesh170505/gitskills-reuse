@@ -75,3 +75,18 @@ The row and unique-skill counts match the dataset README's full totals (3,797,11
 ## Failures
 
 None. The download, build and validation all exited 0.
+
+# Analysis runs on the full dataset, 2026-12-08
+
+Same machine and environment as above, plus scipy 1.18.1. Teammates' scripts were run unmodified
+from detached worktrees of their remote branches. Memory is from `/usr/bin/time -l`.
+
+## RQ1 (2026-12-08)
+
+| Item | Value |
+|---|---|
+| Code | `origin/nishant/rq1` at `7cfdb2f`, `src/rq1_concentration.py`; its 8 unit tests pass |
+| Command | `python src/rq1_concentration.py --dataset full --input <repo>/data/full/copy_counts_full.csv` |
+| Wall-clock time | 2.09 s |
+| Peak resident memory | 839,696,384 bytes (0.78 GiB) |
+| Output | `results/full/rq1/` |
