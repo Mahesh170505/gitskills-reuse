@@ -1,0 +1,17 @@
+[full] Task 8: duplication share vs the plan's 'about half'
+[full] input: data/full/copy_counts_full.csv
+[full] unique skills = 1,877,981; raw (repo, path) rows = 3,797,117; occurrences (distinct hash+repo) = 3,127,142; skills with copy_count > 1 = 306,088
+[full] 95% CIs: (a),(b) percentile bootstrap over skills, 1,000 reps, seed 520; (c) Wilson binomial
+
+measure                                                             value             95% CI  vs 'about half' (50%)
+[full] (a) preprint def.: 1 - distinct contents / rows            50.5%  [ 50.3%,  50.8%]  above 50.0% (CI excludes it)   (1 - 1,877,981 / 3,797,117)
+[full] (b) share of occurrences in skills with copy_count > 1     49.7%  [ 49.5%,  50.0%]  below 50.0% (CI excludes it)   (1,555,249 / 3,127,142)
+[full] (c) share of unique skills with copy_count > 1             16.3%  [ 16.2%,  16.4%]  below 50.0% (CI excludes it)   (306,088 / 1,877,981)
+
+[full] (a) vs the preprint's full-data figure (50.5%): consistent with 50.5% (inside CI)
+[full] Notes: (a) counts raw (repo, path) rows and treats every row beyond the first of each content as a copy;
+[full]   (b) counts each repo once per skill and includes the first copy of every duplicated skill;
+[full]   (c) weights every unique skill equally. These are descriptive shares, not causal estimates.
+[full] Caution: if the sample CI for (a) excludes the full-data figure, either the bootstrap understates
+[full]   uncertainty (a few heavily copied skills dominate (a) and (b)) or the sample differs from the full data;
+[full]   compare against the full-data run before reporting (a)/(b) as population values.

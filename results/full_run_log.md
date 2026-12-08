@@ -106,3 +106,12 @@ bundled-files test only. The RQ2 script prints "top-10% cutoff" for both runs.
 
 Runner check: on the sample with `TOP_FRACTION` 0.10, both CSVs are byte-identical to the
 committed sample results.
+
+## Duplication share (2026-12-08)
+
+| Item | Value |
+|---|---|
+| Command | `python src/duplication_share.py --dataset full --input data/full/copy_counts_full.csv --reps 1000` |
+| Wall-clock time | 22.02 s |
+| Peak resident memory | 968,015,872 bytes (0.90 GiB) |
+| Output | `results/full/duplication_share_full.txt` (moved there from `results/`) |
