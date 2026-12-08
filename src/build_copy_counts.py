@@ -16,6 +16,9 @@ Usage (from the repo root):
     python src/build_copy_counts.py                      # sample (SQLite)
     python src/build_copy_counts.py --dataset full --parquet-dir data/full \
         --out data/full/copy_counts_full.csv             # full (Parquet)
+
+Add --validate-only to check an existing CSV without rebuilding it. The saved logs are
+results/validation_log_sample.txt and results/validation_log_full.txt.
 """
 
 import argparse
@@ -200,6 +203,8 @@ def main():
     parser.add_argument("--dataset", choices=["sample", "full"], default="sample")
     parser.add_argument("--out", type=Path, default=None,
                         help="default: results/copy_counts_<dataset>.csv")
+    parser.add_argument("--validate-only", action="store_true",
+                        help="check the existing --out file instead of building it")
     args = parser.parse_args()
     if args.parquet_dir is not None:
         args.parquet_dir = args.parquet_dir.resolve()
@@ -211,10 +216,16 @@ def main():
 
     start = time.perf_counter()
     con = connect(args.db, args.parquet_dir)
-    n = build(con, args.dataset, out_path)
-    built = time.perf_counter() - start
-    print(f"[{args.dataset}] wrote {n:,} rows to {out_path.relative_to(ROOT)} "
-          f"in {built:.1f}s (peak RSS {peak_rss_mb():.0f} MB)")
+    if args.validate_only:
+        if not out_path.exists():
+            sys.exit(f"Nothing to validate: {out_path} not found")
+        print(f"[{args.dataset}] validating existing {out_path.relative_to(ROOT)} "
+              f"({out_path.stat().st_size:,} bytes), not rebuilt")
+    else:
+        n = build(con, args.dataset, out_path)
+        built = time.perf_counter() - start
+        print(f"[{args.dataset}] wrote {n:,} rows to {out_path.relative_to(ROOT)} "
+              f"in {built:.1f}s (peak RSS {peak_rss_mb():.0f} MB)")
 
     ok = validate(con, args.dataset, out_path)
     print(f"\n[{args.dataset}] total time {time.perf_counter() - start:.1f}s, "
