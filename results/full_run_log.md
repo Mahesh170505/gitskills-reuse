@@ -79,13 +79,14 @@ None. The download, build and validation all exited 0.
 # Analysis runs on the full dataset, 2026-12-08
 
 Same machine and environment as above, plus scipy 1.18.1. Teammates' scripts were run unmodified
-from detached worktrees of their remote branches. Memory is from `/usr/bin/time -l`.
+from detached worktrees of their remote branches. Local paths in two copied outputs
+(`rq1_concentration_full.txt`, `rq3_summary_full.json`) were then made relative to the repo root. Memory is from `/usr/bin/time -l`.
 
 ## RQ1 (2026-12-08)
 
 | Item | Value |
 |---|---|
-| Code | `origin/nishant/rq1` at `7cfdb2f`, `src/rq1_concentration.py`; its 8 unit tests pass |
+| Code | RQ1 analysis branch at `7cfdb2f`, `src/rq1_concentration.py`; its 8 unit tests pass |
 | Command | `python src/rq1_concentration.py --dataset full --input <repo>/data/full/copy_counts_full.csv` |
 | Wall-clock time | 2.09 s |
 | Peak resident memory | 839,696,384 bytes (0.78 GiB) |
@@ -95,7 +96,7 @@ from detached worktrees of their remote branches. Memory is from `/usr/bin/time 
 
 | Item | Cutoff >= 2 | Cutoff >= 3 |
 |---|---|---|
-| Code | `origin/naraen/rq2-features` at `4470561`, unmodified; its 4 unit tests pass | Same file, run through `src/run_rq2_cutoff.py`, which sets `TOP_FRACTION` to 0.05 in memory |
+| Code | RQ2 analysis branch at `4470561`, unmodified; its 4 unit tests pass | Same file, run through `src/run_rq2_cutoff.py`, which sets `TOP_FRACTION` to 0.05 in memory |
 | Wall-clock time | 16.29 s | 16.47 s |
 | Peak resident memory | 4,293,640,192 bytes (4.00 GiB) | 3,423,109,120 bytes (3.19 GiB) |
 | Peak memory footprint | 5,687,497,888 bytes (5.30 GiB) | 5,173,662,472 bytes (4.82 GiB) |
@@ -132,7 +133,7 @@ committed sample results.
 
 | Item | Value |
 |---|---|
-| Code | `origin/mohammed/rq3` at `f0ee3ca`, unmodified (the branch has no unit tests) |
+| Code | RQ3 analysis branch at `f0ee3ca`, unmodified (the branch has no unit tests) |
 | Command | `python src/rq3_scripts.py --label full --parquet-dir <repo>/data/full --copy-counts <repo>/data/full/copy_counts_full.csv --out <repo>/data/full/runs/rq3_full` |
 | Wall-clock time | 112.8 s |
 | Peak resident memory | 4.43 GiB |

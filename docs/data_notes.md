@@ -16,7 +16,7 @@ Items marked **TO VERIFY** are not confirmed yet.
 These queries assume you are connected as in §1. They use the sample's copy-count table. For the
 full data, replace `results/copy_counts_sample.csv` with `data/full/copy_counts_full.csv`.
 
-**RQ1, concentration (Nishant).** Use the copy-count table: `results/copy_counts_sample.csv`
+**RQ1, concentration.** Use the copy-count table: `results/copy_counts_sample.csv`
 or `data/full/copy_counts_full.csv` (303 MB, not in Git), both built by
 `src/build_copy_counts.py`. It has one row per unique SKILL.md, and
 `copy_count` = number of distinct repos holding it. Don't count rows of `artifacts`; see §5.
@@ -29,7 +29,7 @@ FROM read_csv('results/copy_counts_sample.csv', quote = '"', escape = '"')
 GROUP BY copy_count ORDER BY copy_count;
 ```
 
-**RQ2, skill properties (Naraen).** All of these are on `artifacts` and are **filled only for
+**RQ2, skill properties.** All of these are on `artifacts` and are **filled only for
 representative rows (`dedup_primary = 1`)**. The other copies are NULL, which is why §2 shows
 about 56% | 50% null. **Always filter `dedup_primary = 1`** (13,000 | 1,877,981 rows, one per
 skill).
@@ -52,7 +52,7 @@ JOIN read_csv('results/copy_counts_sample.csv', quote = '"', escape = '"') c USI
 WHERE a.dedup_primary = 1;
 ```
 
-**RQ3, scripts (Mohammed).** Use `artifact_siblings` and take the file extension from
+**RQ3, scripts.** Use `artifact_siblings` and take the file extension from
 `entry_name` where `entry_type = 'file'`. The dataset's own flag, `artifacts.has_scripts` (1 for
 1,326 | 214,507 representatives), covers only 8 extensions (see below). The most common
 extensions among representatives:

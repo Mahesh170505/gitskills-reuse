@@ -1,5 +1,5 @@
 [full] RQ1: concentration of skill reuse
-[full] input: /Users/maheshganesh/Desktop/Fall 2026/CS 520/Projects/gitskills-reuse/data/full/copy_counts_full.csv
+[full] input: data/full/copy_counts_full.csv
 [full] unique skills = 1,877,981; occurrences (SUM copy_count, distinct repos) = 3,127,142
 
 [full] copy count: mean 1.67, median 1, 90th percentile 2, 99th percentile 13, max 951

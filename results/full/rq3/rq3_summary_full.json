@@ -1,6 +1,6 @@
 {
   "dataset": "full",
-  "copy_counts_source": "../gitskills-reuse/data/full/copy_counts_full.csv",
+  "copy_counts_source": "data/full/copy_counts_full.csv",
   "input": "parquet",
   "run_seconds": 111.2,
   "stats_source": "local fallback (scipy)",
