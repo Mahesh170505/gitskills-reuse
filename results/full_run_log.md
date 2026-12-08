@@ -127,3 +127,24 @@ committed sample results.
 | Size | 6,956,981,334 bytes (6.96 GB) |
 | Time | 407 s, including the checksum pass |
 | Integrity | SHA-256 and size of all 45 files match the Hugging Face LFS values; 0 rows without a matching `artifacts` row |
+
+## RQ3 (2026-12-08)
+
+| Item | Value |
+|---|---|
+| Code | `origin/mohammed/rq3` at `f0ee3ca`, unmodified (the branch has no unit tests) |
+| Command | `python src/rq3_scripts.py --label full --parquet-dir <repo>/data/full --copy-counts <repo>/data/full/copy_counts_full.csv --out <repo>/data/full/runs/rq3_full` |
+| Wall-clock time | 112.8 s |
+| Peak resident memory | 4.43 GiB |
+| Peak memory footprint (sampled every 0.25 s) | 5.20 GiB, under the 12 GiB stop limit |
+| Output | `results/full/rq3/`, plus `data/full/runs/rq3_full/rq3_skill_labels_full.csv` (113,406,171 bytes, **not committed**) |
+
+The run without truncated listings is the "excl. truncated folders" row of `rq3_comparisons_full.csv`.
+
+Sample baseline first: 2.35 s, 0.21 GiB peak resident memory. It matches the committed sample
+results, apart from the order of tied extensions, rounding in the 16th digit of two p-values, and the run time.
+
+## Sample checks (2026-12-08)
+
+- `src/check_sample_skew.py` writes `results/full/sample_skew_check.txt`.
+- RQ2 on the sample at cutoff >= 2: `src/run_rq2_cutoff.py` with `TOP_FRACTION` 0.20.

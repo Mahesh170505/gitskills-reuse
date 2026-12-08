@@ -1,0 +1,18 @@
+DATA COUNTS
+[sample] skills 13,000; occurrences 23,413; files 29,786; repos 11,841; max copy_count 132
+[sample] copy_count >= 2: 2,854; >= 3: 1,495; duplicated share 56.4%; max possible Gini (every skill has >= 1 copy) 0.445
+[sample] truncated listings 1,755 of 12,990 (13.5%); forks 0; fork status unknown 37
+[full] skills 1,877,981; occurrences 3,127,142; files 3,797,117; repos 282,200; max copy_count 951
+[full] copy_count >= 2: 306,088; >= 3: 133,464; duplicated share 50.5%; max possible Gini (every skill has >= 1 copy) 0.399
+[full] truncated listings 252,250 of 1,876,437 (13.4%); forks 3; fork status unknown 515
+
+SAMPLE SKEW
+Sample skills found in the full table: 13,000; with different counts: 0
+MikeCheng1208/BattleTree holds 6,750 distinct skills. Hash prefix 00 has 702 of them (about 26 expected if hashes were spread evenly).
+It holds 813 of the 13,000 sample skills (6.3%) and 0.4% of full skills.
+
+                                      skills  1 copy    >=3   dup.  odds ratio, bundles files (>=3 vs 1 copy)
+[sample] all skills                   13,000   78.0%  11.5%  56.4%  0.70
+[sample] without its skills           12,187   83.2%   7.1%  50.4%  1.31
+[full] all skills                1,877,981   83.7%   7.1%  50.5%  1.39
+[full] without its skills        1,871,231   84.0%   6.8%  50.0%  1.47

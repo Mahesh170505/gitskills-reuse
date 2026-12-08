@@ -1,0 +1,5 @@
+comparison,n_a,n_b,median_a,median_b,mean_a,mean_b,share_copied_a,share_copied_b,U,p_value,cliffs_delta,magnitude
+scripts vs text-only (all),232146,1644291,1.0,1.0,1.791,1.647,0.1565,0.1638,190173100773.5,1.2856351233416053e-05,-0.0036,negligible
+scripts vs text-only (excl. truncated folders),216091,1408096,1.0,1.0,1.805,1.688,0.1531,0.146,153463793181.0,2.613925312892696e-26,0.0087,negligible
+scripts vs docs-only,232146,249600,1.0,1.0,1.791,1.768,0.1565,0.1612,28879697997.5,0.002674412735260418,-0.0032,negligible
+scripts vs no bundled files,232146,1194164,1.0,1.0,1.791,1.589,0.1565,0.1579,139003040592.5,0.0006380938024688914,0.0028,negligible
