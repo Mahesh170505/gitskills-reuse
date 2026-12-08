@@ -90,3 +90,19 @@ from detached worktrees of their remote branches. Memory is from `/usr/bin/time 
 | Wall-clock time | 2.09 s |
 | Peak resident memory | 839,696,384 bytes (0.78 GiB) |
 | Output | `results/full/rq1/` |
+
+## RQ2 (2026-12-08)
+
+| Item | Cutoff >= 2 | Cutoff >= 3 |
+|---|---|---|
+| Code | `origin/naraen/rq2-features` at `4470561`, unmodified; its 4 unit tests pass | Same file, run through `src/run_rq2_cutoff.py`, which sets `TOP_FRACTION` to 0.05 in memory |
+| Wall-clock time | 16.29 s | 16.47 s |
+| Peak resident memory | 4,293,640,192 bytes (4.00 GiB) | 3,423,109,120 bytes (3.19 GiB) |
+| Peak memory footprint | 5,687,497,888 bytes (5.30 GiB) | 5,173,662,472 bytes (4.82 GiB) |
+
+Outputs are in `results/full/rq2/`. The run without truncated listings is the
+`has_bundled_files_excl_truncated` row of each comparison file; the script applies it to the
+bundled-files test only. The RQ2 script prints "top-10% cutoff" for both runs.
+
+Runner check: on the sample with `TOP_FRACTION` 0.10, both CSVs are byte-identical to the
+committed sample results.
