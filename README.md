@@ -43,12 +43,18 @@ Study how concentrated agent skill reuse is, which skill properties are associat
 | Write the paper and replication package | TBD | Not started |
 
 ## Running RQ2 (skill properties)
-Compares "widely copied" skills (copy count at or above the 90th percentile) with "never copied" skills (copy count 1) on skill length, description length and bundled files.
+Compares "widely copied" skills (copy count at or above a cutoff) with "never copied" skills (copy count 1) on skill length, description length, heading / list-item / code-block counts, Flesch Reading Ease (prose only, code stripped, English skills only) and bundled files. Each property gets a Mann-Whitney U test with Cliff's delta (bundled files: chi-square test with an odds ratio), and p-values are Holm-adjusted across the properties tested at one cutoff.
 ```bash
-python tests/test_rq2_features.py   # sanity checks on small known inputs
-python src/rq2_features.py          # sample; writes results/rq2_*_sample.*
+python tests/test_rq2_features.py                       # sanity checks on small known inputs
+python src/rq2_features.py --min-copies 2 3             # sample; writes results/rq2_*_sample*
 ```
-It reads `results/copy_counts_sample.csv` (Mahesh's table) and `data/sample/agent_skills_sample.db`. For the full dataset, add `--dataset full --parquet-dir data/full --copy-counts data/full/copy_counts_full.csv`. Ties at the cutoff mean the widely-copied group can hold slightly more than 10% of skills. Results are associations, not causes.
+It reads `results/copy_counts_sample.csv` and `data/sample/agent_skills_sample.db`. For the full dataset:
+```bash
+python src/rq2_features.py --dataset full --parquet-dir data/full \
+    --copy-counts data/full/copy_counts_full.csv --min-copies 2 3 \
+    --readability-fraction 0.1 --out-dir results/full/rq2
+```
+`--readability-fraction` scores that share of skills for readability, chosen by hash prefix so reruns pick the same skills (1 scores all; about 80 minutes on the full data). Without `--min-copies` the cutoff is the 90th percentile of copy counts. Ties at the cutoff mean the widely-copied group can hold slightly more than its nominal share. Results are associations, not causes.
 
 ## Working in This Repo
 1. Update your local copy: `git checkout main`, then `git pull`
