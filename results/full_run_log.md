@@ -115,3 +115,15 @@ committed sample results.
 | Wall-clock time | 22.02 s |
 | Peak resident memory | 968,015,872 bytes (0.90 GiB) |
 | Output | `results/full/duplication_share_full.txt` (moved there from `results/`) |
+
+## Download of artifact_siblings (2026-12-08)
+
+| Item | Value |
+|---|---|
+| Source | Hugging Face `mvaccargiu/gitskills`, revision `ebab17454a7c236f8f26b183567f1a126f42e3f8` (same as above) |
+| Local path | `data/full/artifact_siblings/*.parquet` (git-ignored) |
+| Files | 45 |
+| Rows (counted with DuckDB) | 7,264,865, matching the dataset README |
+| Size | 6,956,981,334 bytes (6.96 GB) |
+| Time | 407 s, including the checksum pass |
+| Integrity | SHA-256 and size of all 45 files match the Hugging Face LFS values; 0 rows without a matching `artifacts` row |
