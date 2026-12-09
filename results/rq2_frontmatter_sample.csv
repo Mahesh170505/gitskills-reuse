@@ -1,0 +1,4 @@
+data,frontmatter_status,n,share
+sample,ok,11291,0.8685384615384616
+sample,missing,1153,0.0886923076923077
+sample,malformed,556,0.04276923076923077

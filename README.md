@@ -36,11 +36,19 @@ Study how concentrated agent skill reuse is, which skill properties are associat
 | Task | Owner | Status |
 |---|---|---|
 | Check the schema and define the analysis population | Data pipeline | Midpoint |
-| RQ1: Reuse concentration | RQ1 analysis | Started |
-| RQ2: Skill properties and reuse | RQ2 analysis | Not started |
-| RQ3: Bundled scripts | RQ3 analysis | Started |
+| RQ1: Reuse concentration | RQ1 analysis | Midpoint |
+| RQ2: Skill properties and reuse | RQ2 analysis | Midpoint (sample results in `results/rq2_*_sample.*`) |
+| RQ3: Bundled scripts | RQ3 analysis | Midpoint |
 | Run final analyses on the full dataset | TBD | Not started |
 | Write the paper and replication package | TBD | Not started |
+
+## Running RQ2 (skill properties)
+Compares "widely copied" skills (copy count at or above the 90th percentile) with "never copied" skills (copy count 1) on skill length, description length and bundled files.
+```bash
+python tests/test_rq2_features.py   # sanity checks on small known inputs
+python src/rq2_features.py          # sample; writes results/rq2_*_sample.*
+```
+It reads `results/copy_counts_sample.csv` (Mahesh's table) and `data/sample/agent_skills_sample.db`. For the full dataset, add `--dataset full --parquet-dir data/full --copy-counts data/full/copy_counts_full.csv`. Ties at the cutoff mean the widely-copied group can hold slightly more than 10% of skills. Results are associations, not causes.
 
 ## Working in This Repo
 1. Update your local copy: `git checkout main`, then `git pull`
