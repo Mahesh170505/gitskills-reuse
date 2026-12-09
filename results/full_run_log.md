@@ -90,7 +90,7 @@ from detached worktrees of their remote branches. Local paths in two copied outp
 | Command | `python src/rq1_concentration.py --dataset full --input <repo>/data/full/copy_counts_full.csv` |
 | Wall-clock time | 2.09 s |
 | Peak resident memory | 839,696,384 bytes (0.78 GiB) |
-| Output | `results/full/rq1/` |
+| Output | Not kept here; the RQ1 pull request adds its own run as `results/rq1_*_full.*` |
 
 ## RQ2 (2026-12-08)
 

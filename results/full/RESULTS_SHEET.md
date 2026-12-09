@@ -60,7 +60,7 @@ The duplicated share on full data equals the dataset authors' 50.5%: same formul
 
 ## Sources
 - Data, maximum Gini, flag 4: `results/full/sample_skew_check.txt`. Duplicated share: `results/full/duplication_share_full.txt`, `results/duplication_share_sample.txt`
-- RQ1 full: `results/full/rq1/rq1_concentration_full.txt`. Sample: `results/rq1_concentration_sample.txt` on the RQ1 analysis branch
+- RQ1 full: `results/rq1_concentration_full.txt` (added in the separate RQ1 pull request). Sample: `results/rq1_concentration_sample.txt`
 - Most-copied skills: first row of `results/copy_counts_sample.csv`; `results/full_run_log.md`
-- RQ2 full and sample ≥2: `results/full/rq2/rq2_comparison_*.csv`. Sample ≥3: `results/rq2_comparison_sample.csv` on the RQ2 analysis branch
-- RQ3 full: `results/full/rq3/rq3_summary_full.json`. Sample: `results/rq3_summary_sample.json` on the RQ3 analysis branch
+- RQ2 full and sample ≥2: `results/full/rq2/rq2_comparison_*.csv`. Sample ≥3: `results/rq2_comparison_sample.csv`
+- RQ3 full: `results/full/rq3/rq3_summary_full.json`. Sample: `results/rq3_summary_sample.json`
