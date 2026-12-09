@@ -2,25 +2,27 @@
 
 **Research question.** Which properties of a skill are associated with how widely it is reused?
 
-> Anonymous draft for the paper. Every number is labelled **sample** (13,000 unique skills) or **full** (1,877,981 unique skills). All claims are associations, not causes.
+> Anonymous draft for the paper. All numbers are from the **full** dataset (1,877,981 unique skills) unless marked otherwise. Widely copied means a copy count of 3 or more (the `>=3` cutoff); the `>=2` cutoff is reported alongside. All claims are associations, not causes.
 >
-> Source: `src/rq2_features.py`. Tables: `results/full/rq2/` (full) and `results/rq2_*` (sample).
+> Source: `src/rq2_features.py`. Tables and figures: `results/full/rq2/`.
 
 ---
 
 ## Summary
 
-| Property | Direction (widely copied vs never copied) | Effect size | Data |
-|---|---|---|---|
-| Skill length | Slightly longer | +0.12, negligible | full |
-| Description length | Barely shorter | -0.01, negligible | full |
-| Heading count | More headings | +0.19, small | sample |
-| Code-block count | More code blocks | +0.21, small | sample |
-| List-item count | About the same | +0.04, negligible | sample |
-| Readability (Flesch) | Slightly harder to read | -0.14, negligible | sample |
-| Bundles files | More likely to bundle files | OR 1.39, modest | full |
+All effect sizes below are from the full dataset at the `>=3` cutoff (133,464 widely copied skills vs 1,571,893 never copied). Every p-value is below 0.001 after Holm correction, so we read the effect sizes, not the p-values.
 
-**Bottom line:** no single surface property separates widely copied skills from never-copied ones by more than a small margin. Reuse is not explained by any one property we measured.
+| Property | Direction (widely copied vs never copied) | Effect size |
+|---|---|---|
+| Heading count | More headings | +0.18, small |
+| Code-block count | More code blocks | +0.16, small |
+| Skill length | Slightly longer | +0.12, negligible |
+| List-item count | Slightly more items | +0.05, negligible |
+| Description length | Barely shorter | -0.01, negligible |
+| Readability (Flesch) | Slightly harder to read | -0.12, negligible |
+| Bundles files | More likely to bundle files | OR 1.39, modest |
+
+**Bottom line:** no single surface property separates widely copied skills from never-copied ones by more than a small margin. The strongest signals are structural (more headings and code blocks), and even those are only small effects. Reuse is not explained by any one property we measured.
 
 ---
 
@@ -57,21 +59,23 @@ Widely copied skills are slightly longer than never-copied ones, and the gap gro
 
 Description length barely differs and points the other way. Every p-value is below 0.001 after Holm correction.
 
-### Structure (sample; full run pending)
+### Structure
 
-Widely copied skills carry more headings and more code blocks. This is the clearest signal in RQ2, though still a small effect, and it awaits confirmation on the full dataset.
+Widely copied skills carry more headings and more code blocks. This is the clearest signal in RQ2, and it holds on the full dataset, though it stays a small effect.
 
-| Measure (sample, `>=3`) | Widely copied | Never copied | Cliff's delta | Effect |
+| Measure (full, `>=3`) | Widely copied | Never copied | Cliff's delta | Effect |
 |---|---:|---:|---:|---|
-| Median heading count | 13 | 10 | +0.19 | small |
-| Median code-block count | 4 | 1 | +0.21 | small |
-| Median list-item count | 22 | 21 | +0.04 | negligible |
+| Median heading count | 13 | 10 | +0.18 | small |
+| Median code-block count | 3 | 2 | +0.16 | small |
+| Median list-item count | 22 | 21 | +0.05 | negligible |
 
-### Readability (sample; full run pending)
+At the `>=2` cutoff the pattern is the same but weaker (headings +0.14, code blocks +0.06, both negligible), as expected when the widely copied group also takes in skills copied only twice.
 
-Widely copied skills are slightly harder to read: median Flesch Reading Ease 44.3 vs 48.7 (delta -0.14, negligible). Readability was scored for 8,927 of the 13,000 sample skills; the rest were non-English or too short.
+### Readability
 
-The direction fits the structure result, since longer, more code-heavy skills score lower on a prose readability formula, but the effect is negligible, and the formula's fit to technical content is itself a threat to validity (see below).
+Widely copied skills are slightly harder to read: median Flesch Reading Ease 44.9 vs 48.5 (delta -0.12, negligible, at `>=3`). The effect is larger at the `>=2` cutoff (delta -0.21, small). Readability was scored for 130,144 skills (a deterministic 10% sample by content hash, English prose only; the rest were non-English or too short).
+
+The direction fits the structure result, since longer, more code-heavy skills score lower on a prose readability formula. The effect is small to negligible, and the formula's fit to technical content is itself a threat to validity (see below).
 
 ### Bundled files: reversed from the sample
 
@@ -112,4 +116,4 @@ No single surface property separates widely copied skills from never-copied ones
 3. **Copy count is not deliberate reuse.** Identical files also arise from templates and scaffolding tools, which inflate copy counts without reflecting a choice to reuse a skill.
 4. **Sample skew.** The sample is drawn by lowest content hash and is over-weighted toward one bulk repository, which reversed the bundled-files direction. Full-dataset numbers are the ones to report.
 5. **Coverage.** GitHub code search indexes default branches only, misses most forks, and skips very large files, so every count is a lower bound.
-6. **Pending.** Structure and readability are reported on the sample. The full-dataset run and its Holm-corrected p-values are still to be produced.
+6. **Readability subsample.** Readability is scored on a deterministic 10% sample of skills by content hash, not all of them, so its counts are smaller than the other properties. The subsample is reproducible and large (130,144 skills), and the effect sizes are stable, but readability is the one property not measured on every skill.
