@@ -1,0 +1,31 @@
+[full] RQ1 audit: is high copy count deliberate reuse?
+
+[full] TOP 50 SKILLS (21,307 occurrences, 0.7% of all)
+[full]   labels: pack 35, reuse 12, unclear 2, template 1
+[full]   4,415 of their 21,307 copies (20.7%) sit in bulk repos (>= 100 skills)
+[full]   median owners per copy 0.96 (1.00 = every copy has a different owner)
+
+[full] BULK REPOS >= 100 skills: 2,867 of 282,200 repos (1.0%) hold 1,563,073 occurrences (50.0%)
+[full] BULK REPOS >= 1,000 skills: 249 of 282,200 repos (0.1%) hold 905,961 occurrences (29.0%)
+[full]   largest: majiayu000/claude-skill-registry-data (89,908); NeuralBlitz/ncx (44,737); gabrielmoreira/agent-skills-mirror (42,373); David-Li0406/meta-skill-evloving (41,975); NeuralBlitz/buggy (30,308)
+
+[full] BUNDLES (>= 5 skills with copy count >= 10 in an identical repo set): 312 bundles, 3,940 skills
+[full]   172 skills x 14 repos, e.g. analyzing-campaign-attribution-evidence, analyzing-command-and-control-communication, analyzing-golang-malware-with-ghidra
+[full]   136 skills x 13 repos, e.g. (no name), (no name), (no name)
+[full]   128 skills x 15 repos, e.g. (no name), (no name), (no name)
+[full]   105 skills x 14 repos, e.g. (no name), (no name), (no name)
+[full]   95 skills x 19 repos, e.g. auditing-cloud-with-cis-benchmarks, auditing-gcp-iam-permissions, auditing-terraform-infrastructure-for-security
+
+[full] SENSITIVITY (every skill kept, copy counts floored at 1)
+[full] scenario                                    1-copy   occ.  top1%  top10%   Gini  of max  max cc
+[full] all copies (baseline)                        83.7%  50.3%  21.4%   42.2%  0.377     94%     951
+[full] without repos holding >= 100 skills          94.3%  77.7%  12.2%   25.8%  0.172     98%     846
+[full] without repos holding >= 1,000 skills        91.4%  64.7%  18.2%   36.3%  0.283     97%     921
+[full] without MikeCheng1208/BattleTree             83.8%  50.4%  21.4%   42.1%  0.376     94%     951
+[full] top-50 templates collapsed (1)               83.7%  50.3%  21.3%   42.2%  0.377     94%     951
+[full] no repos >= 100 + templates collapsed        94.3%  77.7%  12.2%   25.8%  0.172     98%     846
+
+[full] Columns: 1-copy = share of skills never copied; occ. = their share of occurrences;
+[full]   top1%/top10% = share of occurrences held by the most-copied skills;
+[full]   of max = Gini as a share of the highest Gini possible with a floor of 1 copy.
+[full] Descriptive only. Bulk thresholds are a judgement call; both are reported.
