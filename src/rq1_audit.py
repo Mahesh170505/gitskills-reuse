@@ -35,6 +35,7 @@ Outputs (in results/):
     rq1_audit_bundles_full.csv       skills copied together into identical repo sets
     rq1_audit_sensitivity_full.csv   RQ1 metrics per scenario
     rq1_audit_full.txt               summary
+    rq1_audit_lorenz_full.png        Lorenz curves with and without bulk repos
 
 Usage (from the repo root):
     python src/rq1_audit.py
@@ -45,11 +46,16 @@ import sys
 from pathlib import Path
 
 import duckdb
-import numpy as np
-import pandas as pd
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from rq1_concentration import ROOT, TOP_FRACTIONS, display, summarize  # noqa: E402
+from rq1_concentration import (ROOT, MAX_PLOT_POINTS, TOP_FRACTIONS, display,  # noqa: E402
+                               lorenz, summarize)
 
 TOP_N = 50
 BULK_THRESHOLDS = (100, 1000)   # a repo holding at least this many distinct skills is "bulk"
@@ -125,6 +131,29 @@ def metrics_row(name, cc):
     return row
 
 
+def plot_lorenz(curves, out_path):
+    """Lorenz curves for several scenarios on one chart: (label, copy counts) pairs."""
+    fig, ax = plt.subplots(figsize=(5.5, 4.5))
+    styles = [("C0", "-"), ("C1", "--"), ("C2", ":")]
+    for (label, cc), (color, ls) in zip(curves, styles):
+        skills, occ = lorenz(cc)
+        step = max(1, len(skills) // MAX_PLOT_POINTS)
+        idx = np.unique(np.concatenate([np.arange(0, len(skills), step), [len(skills) - 1]]))
+        s = summarize(cc)
+        ax.plot(skills[idx], occ[idx], color=color, ls=ls, lw=2,
+                label=f"{label} (Gini {s['gini']:.2f}, top 1% {s['top1%'][0]:.0%})")
+    ax.plot([0, 1], [0, 1], color="grey", ls="-", lw=0.8, label="Perfect equality")
+    ax.set_xlabel("Cumulative share of skills (least to most copied)")
+    ax.set_ylabel("Cumulative share of occurrences")
+    ax.set_title("RQ1: concentration with and without bulk repos (full)")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.legend(loc="upper left", frameon=False, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+
+
 def top_sheet(con, pairs_path, bulk):
     """Top-N skills with signals for labeling."""
     con.execute(f"""CREATE TABLE top AS
@@ -153,7 +182,8 @@ def top_sheet(con, pairs_path, bulk):
             FROM read_csv('{pairs_path}', {CSV_OPTS})
             WHERE file_sha IN (SELECT file_sha FROM top)),
         d AS (SELECT file_sha, dir, COUNT(*) AS n FROM f GROUP BY file_sha, dir)
-        SELECT file_sha, arg_max(dir, n) AS common_dir, ROUND(MAX(n) / SUM(n), 3) AS common_dir_share
+        SELECT file_sha, first(dir ORDER BY n DESC, dir) AS common_dir,  -- ties: alphabetical
+               ROUND(MAX(n) / SUM(n), 3) AS common_dir_share
         FROM d GROUP BY file_sha""").df()
     sheet = sheet.merge(dirs, on="file_sha", how="left")
     return sheet
@@ -202,7 +232,7 @@ def bundles(con):
                (SELECT string_agg(repo_full_name, ' ; ' ORDER BY repo_full_name)
                 FROM (SELECT repo_full_name FROM p WHERE p.file_sha = b.one_sha
                       ORDER BY repo_full_name LIMIT 5)) AS example_repos
-        FROM b ORDER BY b.skills DESC, b.copy_count DESC, b.names""").df()
+        FROM b ORDER BY b.skills DESC, b.copy_count DESC, b.names, b.sig""").df()
 
 
 def report(sens, sheet, labels, created, bulk_df, bund, con):
@@ -305,7 +335,11 @@ def main():
     for path, df in files.items():
         df.to_csv(path, index=False, float_format="%.6f")
     (out / "rq1_audit_full.txt").write_text(text)
-    for path in [*files, out / "rq1_audit_full.txt"]:
+    png = out / "rq1_audit_lorenz_full.png"
+    plot_lorenz([("All repos", scenarios[0][1]),
+                 (f"Without repos >= {BULK_THRESHOLDS[1]:,} skills", scenarios[2][1]),
+                 (f"Without repos >= {BULK_THRESHOLDS[0]:,} skills", scenarios[1][1])], png)
+    for path in [*files, out / "rq1_audit_full.txt", png]:
         print(f"[full] saved {display(path)}")
     if created:
         print(f"[full] created {display(args.labels)}: fill in the label column, then rerun")

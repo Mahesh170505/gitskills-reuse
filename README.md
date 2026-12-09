@@ -36,11 +36,22 @@ Study how concentrated agent skill reuse is, which skill properties are associat
 | Task | Owner | Status |
 |---|---|---|
 | Check the schema and define the analysis population | Mahesh Ganesh | Midpoint |
-| RQ1: Reuse concentration | Nishant Nambiar | Midpoint |
+| RQ1: Reuse concentration | Nishant Nambiar | Full results and audit (`results/rq1_*`) |
 | RQ2: Skill properties and reuse | Naraen Gopalakrishnan | Midpoint (sample results in `results/rq2_*_sample.*`) |
 | RQ3: Bundled scripts | Mohammed Maklai | Midpoint |
 | Run final analyses on the full dataset | TBD | Not started |
 | Write the paper and replication package | TBD | Not started |
+
+## Running RQ1 (reuse concentration)
+Measures how unevenly copies are spread across skills: the share of skills never copied, the share of occurrences held by the top 1% and 10% of skills, the Gini coefficient and the Lorenz curve. An occurrence is one skill in one repository.
+```bash
+python tests/test_rq1_concentration.py   # known-answer tests for the metrics
+python tests/test_rq1_audit.py           # tests for the audit recomputation
+python src/rq1_concentration.py          # sample; writes results/rq1_*_sample.*
+python src/rq1_concentration.py --dataset full --input data/full/copy_counts_full.csv.gz
+python src/rq1_audit.py                  # full; writes results/rq1_audit_*
+```
+The full runs need two files from the data team in `data/full/`: `copy_counts_full.csv.gz` and `skill_repo_pairs_full.csv.gz`. The audit checks whether high copy counts reflect deliberate reuse (Risk 3). It builds a labeling sheet for the top 50 skills (labels in `docs/rq1_audit_labels.csv`) and recomputes the metrics without bulk repos (repos holding at least 100 or 1,000 skills) and with skills labeled `template` collapsed to one copy. Results are descriptive, not causal.
 
 ## Running RQ2 (skill properties)
 Compares "widely copied" skills (copy count at or above the 90th percentile) with "never copied" skills (copy count 1) on skill length, description length and bundled files.
