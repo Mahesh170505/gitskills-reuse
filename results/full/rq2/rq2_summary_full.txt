@@ -1,0 +1,34 @@
+[full] 1,877,981 unique skills
+data frontmatter_status       n    share
+full                 ok 1625701 0.865664
+full            missing  171882 0.091525
+full          malformed   80398 0.042811
+[full] skills with no description: 228,641; no folder listing: 1,544
+[full] readability scored for 130,144 skills (English, prose only; fraction sampled = 0.1)
+[full] cutoff: widely copied = copy_count >= 2
+group
+never    1571893
+wide      306088
+data                         property  n_wide  n_never  median_wide  median_never   mean_wide  mean_never  cliffs_delta     effect       p_value  share_wide  share_never  odds_ratio        p_holm  cutoff
+full                       body_chars  306088  1571893   4903.00000   4548.000000 7495.776427 6853.727140      0.066739 negligible  0.000000e+00         NaN          NaN         NaN  0.000000e+00     2.0
+full               description_length  263344  1385996    203.00000    208.000000  250.050212  258.257057     -0.011311 negligible  3.087749e-20         NaN          NaN         NaN  3.087749e-20     2.0
+full                    heading_count  306088  1571893     12.00000     10.000000   15.408967   13.116699      0.144394 negligible  0.000000e+00         NaN          NaN         NaN  0.000000e+00     2.0
+full                  list_item_count  306088  1571893     26.00000     21.000000   36.726941   31.731255      0.095815 negligible  0.000000e+00         NaN          NaN         NaN  0.000000e+00     2.0
+full                 code_block_count  306088  1571893      2.00000      2.000000    5.596721    4.506375      0.055274 negligible  0.000000e+00         NaN          NaN         NaN  0.000000e+00     2.0
+full              flesch_reading_ease   22387   107757     42.40954     48.460878   37.288030   45.382427     -0.214842      small  0.000000e+00         NaN          NaN         NaN  0.000000e+00     2.0
+full                has_bundled_files  305730  1570707          NaN           NaN         NaN         NaN           NaN        NaN 1.480414e-132    0.383103     0.359804    1.104968 2.960828e-132     2.0
+full has_bundled_files_excl_truncated  238615  1385572          NaN           NaN         NaN         NaN           NaN        NaN  0.000000e+00    0.421633     0.367294    1.255800           NaN     2.0
+[full] cutoff: widely copied = copy_count >= 3
+group
+never           1571893
+(in between)     172624
+wide             133464
+data                         property  n_wide  n_never  median_wide  median_never   mean_wide  mean_never  cliffs_delta     effect       p_value  share_wide  share_never  odds_ratio        p_holm  cutoff
+full                       body_chars  133464  1571893  5896.000000   4548.000000 8199.779521 6853.727140      0.120504 negligible  0.000000e+00         NaN          NaN         NaN  0.000000e+00     3.0
+full               description_length  127528  1385996   202.000000    208.000000  247.671453  258.257057     -0.013869 negligible  2.224451e-16         NaN          NaN         NaN  2.224451e-16     3.0
+full                    heading_count  133464  1571893    13.000000     10.000000   16.513584   13.116699      0.181530      small  0.000000e+00         NaN          NaN         NaN  0.000000e+00     3.0
+full                  list_item_count  133464  1571893    22.000000     21.000000   37.207172   31.731255      0.052865 negligible 2.060776e-226         NaN          NaN         NaN 6.182327e-226     3.0
+full                 code_block_count  133464  1571893     3.000000      2.000000    6.713323    4.506375      0.162810      small  0.000000e+00         NaN          NaN         NaN  0.000000e+00     3.0
+full              flesch_reading_ease    9709   107757    44.924552     48.460878   43.272719   45.382427     -0.120440 negligible  2.781682e-86         NaN          NaN         NaN  5.563364e-86     3.0
+full                has_bundled_files  133239  1570707          NaN           NaN         NaN         NaN           NaN        NaN  0.000000e+00    0.438715     0.359804    1.390743  0.000000e+00     3.0
+full has_bundled_files_excl_truncated  117566  1385572          NaN           NaN         NaN         NaN           NaN        NaN  0.000000e+00    0.446804     0.367294    1.391322           NaN     3.0
