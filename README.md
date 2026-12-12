@@ -22,7 +22,7 @@ python src/download_full.py          # writes data/full/artifacts/, repos/, arti
 One script rebuilds every table, figure and log in `results/` from the raw data, running the unit tests first and stopping at the first failure:
 ```bash
 python src/run_all.py --dataset sample   # about 1 minute
-python src/run_all.py --dataset full     # about 1.5 hours, mostly RQ2 readability; run the sample first
+python src/run_all.py --dataset full     # about 1 hour (RQ2 readability alone ~50 min, ~14 GB RAM); run the sample first
 ```
 Afterwards `git status` lists any committed result that did not reproduce; only the run-time line of the validation logs is expected to change. `python src/run_all.py --list` prints every step. The full run also writes the large shared inputs to `data/full/`: `copy_counts_full.csv`, its `.gz` copy and `skill_repo_pairs_full.csv.gz`. Data notes: `docs/data_notes.md`. Sample vs full numbers: `results/full/RESULTS_SHEET.md`.
 

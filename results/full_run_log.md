@@ -167,3 +167,13 @@ with the merged `requirements.txt` installed. All 6 test files pass. Times and m
 The RQ2 run needs most of a 16 GB machine's memory. The earlier RQ2 outputs from `src/run_rq2_cutoff.py`
 (`results/full/rq2/*_cutoff_ge*`) are removed: the final script's `--min-copies` option replaces them.
 `src/run_all.py` now runs every step in this log in order.
+
+## Fresh-clone test (2026-12-12)
+
+The branch was cloned into an empty folder with a new virtual environment built from `requirements.txt`.
+The Parquet folders and the sample database were linked in, so all other inputs were rebuilt from scratch.
+
+| Run | Time | Result |
+|---|---:|---|
+| `python src/run_all.py --dataset sample` | 50 s | All tests pass. Every committed sample result is reproduced; the only changes are the validation log's run-time line and the anti-aliasing of one PNG (committed with matplotlib 3.9.4, rebuilt with the pinned 3.11.2) |
+| `python src/run_all.py --dataset full --readability-fraction 0.1` | 854 s | Parquet checksums verified. Every committed full result is reproduced except RQ2, which matches the RQ2 branch's 10% run byte for byte (the committed RQ2 files score all skills; see above). `copy_counts_full.csv` is byte-identical, and `skill_repo_pairs_full.csv.gz` has the same rows |
