@@ -1,0 +1,51 @@
+rank,file_sha,name,copy_count,label,note
+1,5be498e2585843c7137bf9a74e262f57415de5ce,frontend-design,951,reuse,often copied alone (17% solo) or with a few skills; low pack co-copy (30%)
+2,2f14076e59e6ce5cd6f88007421a85f0bd772520,verification-before-completion,914,pack,pack: workflow collection (superpowers/skills folder); copied with its siblings in 57% of holders
+3,4726215301db64a0cc4d41fc3219c61f37a30f4a,webapp-testing,781,pack,pack: document/creative skill collection; copied with its siblings in 50% of holders
+4,f6a22ddf88fdc7e7b7603f4c9064cc51bd930ad9,pdf,661,pack,pack: document/creative skill collection; copied with its siblings in 54% of holders
+5,111d2a98c2698b5a202ddae8906f75f16ecfcffd,systematic-debugging,656,pack,pack: workflow collection (superpowers/skills folder); copied with its siblings in 80% of holders
+6,4ea72cdf014d6b18223e4248ed9444bd3953445a,receiving-code-review,584,pack,pack: workflow collection (superpowers/skills folder); copied with its siblings in 85% of holders
+7,48cfdabb87941fdce350f3d84b8e51f08b51eab9,fastapi,573,template,86% of holders hold only this skill; 95.5% at .agents/skills/fastapi; looks tool-added
+8,7a751fa946b7fd801feb504cb1af6b5b62adcf43,test-driven-development,571,pack,pack: workflow collection (superpowers/skills folder); copied with its siblings in 80% of holders
+9,df5000e17ef60ecf400e65bfcd3c58ff88b604c3,pptx,564,pack,pack: document/creative skill collection; copied with its siblings in 82% of holders
+10,8a1a77a47d141967b246adb4da4f91037578ff7d,mcp-builder,555,pack,pack: document/creative skill collection; copied with its siblings in 61% of holders
+11,c5c881be9ebaa2bfcdd02f97de2ebd711ab78803,xlsx,554,pack,pack: document/creative skill collection; copied with its siblings in 83% of holders
+12,9f63fee82de84cd4230e1d0e322247b61eb4c94c,canvas-design,550,pack,pack: document/creative skill collection; copied with its siblings in 71% of holders
+13,65b3a402dbd09b8e83f9d637c6b553875189085c,skill-creator,532,pack,part of the document/creative collection but also copied alone (co-copy 30%)
+14,d3e046a5ae107a6cb23cfb16c219837094ab35d3,pdf,493,pack,pack: document/creative skill collection; copied with its siblings in 74% of holders
+15,2951e559989765293b6fbf83942378a3c2d0cba6,docx,472,pack,pack: document/creative skill collection; copied with its siblings in 82% of holders
+16,16660d8ceb77af47986bba1c9176c2ff3f287a91,slack-gif-creator,469,pack,pack: document/creative skill collection; copied with its siblings in 76% of holders
+17,634f6fa42e4e697fa6afd293acd7fb8246574876,algorithmic-art,458,pack,pack: document/creative skill collection; copied with its siblings in 76% of holders
+18,22db189c8b17d48f94f11fa0c45343441239ff40,xlsx,451,pack,pack: document/creative skill collection; copied with its siblings in 79% of holders
+19,a6a3f5a0798318edb6ccef716cfecce92a50d914,dispatching-parallel-agents,435,pack,pack: workflow collection (superpowers/skills folder); copied with its siblings in 78% of holders
+20,bd04394c675ee54173a093c50eb74da01a2940fa,grill-me,420,reuse,copied with mixed skills; strongest partner only 31%
+21,06cd0a21ee771f6bb7aaba9341a77ca09a8c7d04,brainstorming,415,pack,pack: workflow collection (superpowers/skills folder); copied with its siblings in 69% of holders
+22,a5a69839ef4a161131d80b6daef10037a9686f4a,doc-coauthoring,410,pack,pack: document/creative skill collection; copied with its siblings in 70% of holders
+23,600b6db41fac7e2081c7528ec6982960892c819d,frontend-design,408,reuse,"frontend-design variant; 33% solo, low co-copy (12%)"
+24,50a4f9b104357d96361e257adb70454604cd15c0,template-skill,398,pack,pack: document/creative skill collection; copied with its siblings in 62% of holders
+25,b93b875fe11cf805bdfbbe5f0e7878a7562896ac,pptx,391,pack,pack: document/creative skill collection; copied with its siblings in 83% of holders
+26,b7f86598b002c99a6be96026443217b6af3c561d,skill-creator,390,pack,variant of skill-creator; co-copied with the collection in 34% of holders
+27,56ea935b74f371bfeb4c7d3c19d5139df866e73b,internal-comms,378,pack,pack: document/creative skill collection; copied with its siblings in 69% of holders
+28,664663895bcd11b88a632301d830b313cbabb845,docx,367,pack,pack: document/creative skill collection; copied with its siblings in 83% of holders
+29,a64d6c233a6293c05ab70f67156cc7e30284232a,ui-ux-pro-max,367,reuse,"13% solo, low co-copy (17%)"
+30,ceae92ab319216a68274168fba9b63b998b65997,web-design-guidelines,359,reuse,related web skills co-copied in only 24% of holders
+31,c3b73d8b10ba2539da543f069aabf1d156071176,writing-skills,358,pack,pack: workflow collection (superpowers/skills folder); copied with its siblings in 86% of holders
+32,114c6637a18676ac99b8bd34ffc7c9da61d072cb,find-skills,350,unclear,helper skill for the skills CLI; installed into many agent folders and dotfiles; can't tell if users add it or the CLI suggests it
+33,d07025bf943345bc1cf15eb923594f889ff881f0,vercel-composition-patterns,322,reuse,related web skills co-copied in only 35% of holders
+34,d9ef1949f807d0b41ca85d9a0837ad78bf1c58de,supabase-postgres-best-practices,320,reuse,vendor-published skill installed with the skills CLI (lock files list it explicitly); co-installed with its sibling 'supabase' in 45% of holders
+35,9470cfcfe231a35e46494cddbacdd395991afb1e,grill-me,307,reuse,grill-me variant; low co-copy (17%)
+36,c797184ee66bbfd8b60c58b5efdb91880ae8e991,find-skills,300,unclear,"variant of find-skills, the skills CLI helper; same evidence as rank 32"
+37,33b14859f2bcd944e800d9f4dc4d71940100effa,dispatching-parallel-agents,294,pack,pack: workflow collection (superpowers/skills folder); copied with its siblings in 78% of holders
+38,ed55bda2fdb0d690ea3b80a1cf28bf848c5ad2b5,diagnose,294,pack,co-copied with zoom-out in 62% of holders (same collection)
+39,c308b43b4b6a856f8d721c594f0907af614b8e2e,finishing-a-development-branch,287,pack,pack: workflow collection (superpowers/skills folder); copied with its siblings in 86% of holders
+40,e153843cd17ae234c1f2446ba55019d6a128e18e,using-git-worktrees,286,pack,pack: workflow collection (superpowers/skills folder); copied with its siblings in 80% of holders
+41,237988de4a66dd8a71d30a2c24ebe1a86b58d04e,vercel-react-best-practices,284,reuse,related web skills co-copied in only 35% of holders
+42,44ead27ef04ffe79ade0c6df7fd696dbcf7b246b,minimalist-ui,282,pack,UI style collection; co-copied in 79% of holders
+43,1e7a5dc728fed0a85a28c9dfb6e78ce5a81da7db,zoom-out,278,pack,co-copied with diagnose in 65% of holders (same collection)
+44,c8a857024b80bd3a3553cdfac9a92bec3bd0175e,using-superpowers,273,pack,pack: workflow collection (superpowers/skills folder); copied with its siblings in 84% of holders
+45,f5375b908340e1376ed391232a31c5d82d5babfb,industrial-brutalist-ui,266,pack,UI style collection; co-copied in 84% of holders
+46,decdff43d05908b4c1fc2cfd2d80fc5743440934,frontend-design,265,reuse,"frontend-design variant; 23% solo, low co-copy (16%)"
+47,c8304f0c9301385e3641b052d6b25b8af11cb6c1,redesign-existing-projects,258,pack,UI style collection; co-copied in 72% of holders
+48,73401865dd7440a43c5243b107a3763e0d2f4aae,vercel-react-native-skills,255,reuse,related web skills co-copied in 44% of holders (below the 50% pack rule)
+49,85770a38992a7c74d2b3467b03fe5bd4b1287fe6,caveman,251,pack,co-copied with diagnose in 59% of holders (same collection)
+50,d056bd183229ca93bd41cf1b8c10c6fd1f30e75f,design-an-interface,250,reuse,low co-copy (21%)
