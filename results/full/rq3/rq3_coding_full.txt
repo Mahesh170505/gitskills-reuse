@@ -1,0 +1,12 @@
+Skills coded: 30
+Single coder (coder_a); no inter-rater agreement computed.
+
+Categories:
+category  skills  occurrences
+     DOC       9         4422
+    TEST       2         1437
+  DESIGN       6         1647
+SKILLDEV       7         2300
+   CHECK       3          593
+WORKFLOW       3         1067
+   OTHER       0            0

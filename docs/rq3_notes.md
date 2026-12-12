@@ -1,55 +1,60 @@
-# RQ3 notes (sample), Mohammed
+# RQ3 notes: bundled scripts
 
-All numbers below are from `src/rq3_scripts.py` on the **sample** (`results/rq3_*_sample.*`).
-Copy counts come from Mahesh's table, `results/copy_counts_sample.csv` (`src/build_copy_counts.py`).
+**RQ3.** How often do skills bundle executable scripts, and are those skills reused as widely as text-only skills?
 
-Run: `python src/rq3_scripts.py --label sample`
-Full dataset: `python src/rq3_scripts.py --label full --parquet-dir data/full`. This needs the `artifacts/` and
-`artifact_siblings/` Parquet folders plus `data/full/copy_counts_full.csv`. Mahesh's full run so far downloaded
-`artifacts/` and `repos/` only, so `artifact_siblings/` still has to be downloaded.
+## How to run
 
-## Data findings the team needs to know
+```bash
+python tests/test_rq3_scripts.py      # known-answer tests
+python tests/test_rq3_kappa.py
+python src/rq3_scripts.py --label sample                                       # writes results/rq3_*_sample.*
+python src/rq3_scripts.py --label full --parquet-dir data/full --out results/full/rq3
+python src/rq3_kappa.py               # after the top-30 sheet is coded (docs/rq3_coding_guide.md)
+```
 
-1. **Bundled files are recorded only for the representative copy** (agrees with `docs/data_notes.md` §6 and §11).
-   RQ3 labels each skill by its representative's folder. This goes in threats to validity.
-2. **The sample is SQLite; the full mirror is Parquet.** The script reads either one.
-3. **Occurrences = 23,413 in the sample, not 29,786 rows.** The same SKILL.md can sit at several paths in one repo
-   (`docs/data_notes.md` §5). Mahesh's table counts distinct repos, matching our rule.
-4. **The folder listing is truncated for 1,755 of 13,000 skills (13.5%)** (`composition_truncated = 1`, folders above
-   the listing cap). Most of these sit at `location_class = other`, often whole-repo folders. RQ3 reports a sensitivity run without them.
-   10 skills have no listing at all and are dropped.
-5. **The dataset's own `has_scripts` flag is not a "scripts/ folder" flag, and we don't use it.** It agrees with our
-   extension-based label on 12,870 of 12,990 skills. It is never 1 when we say "no scripts", and it misses 120 skills where we found scripts.
+The full run needs `data/full/artifacts/`, `data/full/artifact_siblings/` (Parquet mirror, pinned revision
+`ebab174`) and `data/full/copy_counts_full.csv` from `src/build_copy_counts.py`. Copy counts always come from that
+shared table.
 
-## RQ3 method
+## Method
 
-- `docs/extension_map.csv` puts each extension into **script**, **documentation** or **other**, with a finer `kind`
-  (interpreted, source, notebook, query, binary_executable / doc / config, data, template, asset, archive).
-  An extensionless file whose first line starts with `#!` counts as a script. 52 rare extensions (321 files, 0.8%) are unmapped and count as other.
-- Skill labels: `scripts` (≥1 script file), `docs_only` (only documentation files), `other_no_scripts`,
-  `none` (no bundled files). **Text-only = any skill without scripts.**
-- Test: two-sided Mann-Whitney U on copy counts, with Cliff's delta = 2U/(n1·n2) − 1 (positive means script skills are copied more).
-  The script uses `src/stats_utils.py` once Nishant's version exists. Until then it uses a scipy fallback.
+- **Unit:** one row per unique SKILL.md, labelled from the representative copy's folder (`dedup_primary = 1`).
+- **Extension map** (`docs/extension_map.csv`): every bundled file is a **script**, **documentation** or **other**,
+  with a finer `kind`. An extensionless file whose first line starts with `#!` is a script. Files are never run.
+- **Labels:** `scripts` (≥1 script file), `docs_only` (only documentation), `other_no_scripts`, `none` (no bundled
+  files). **Text-only** = any skill without scripts.
+- **Tests:** two-sided Mann-Whitney U on copy counts with Cliff's delta, δ = 2U/(n1·n2) − 1 (positive: script
+  skills are copied more), magnitude per Romano et al. (2006). Holm correction across the four comparisons.
+  The median copy count is 1 in every group, so the share copied to 2+ repos is reported as well.
+- **Sensitivity:** the main comparison is repeated without truncated folder listings.
+- **Manual coding:** the 30 most-copied script-bundling skills are coded independently by two coders
+  (`docs/rq3_coding_guide.md`), with Cohen's κ.
 
-## Preliminary results (sample)
+## Results (full data; see `results/full/rq3/`)
 
-| | Skills | Share |
+To be refreshed after the full re-run with the extended extension map. Numbers from the previous full run:
+
+| | Full | Sample |
 |---|---:|---:|
-| Bundles ≥1 script | 1,446 | **11.1%** (12.1% excl. truncated) |
-| Documentation only | 1,556 | 12.0% |
-| Other files, no scripts | 1,458 | 11.2% |
-| No bundled files | 8,530 | 65.7% |
+| Skills analysed | 1,876,437 | 12,990 |
+| Bundle ≥1 script | 12.4% | 11.1% |
+| Bundle nothing | 63.6% | 65.7% |
+| Copied to 2+ repos: script vs text-only | 15.6% vs 16.4% | 17.0% vs 22.6% |
+| Cliff's δ, script vs text-only | −0.004 (negligible) | −0.051 (negligible) |
+| … excluding truncated listings | +0.009 (negligible) | −0.048 (negligible) |
 
-| Comparison | Copied ≥2 repos | Cliff's δ | p |
-|---|---:|---:|---:|
-| Scripts (n=1,446) vs text-only (n=11,544) | 17.0% vs 22.6% | −0.05 (negligible) | 1.3e-5 |
-| Same, excl. truncated folders | 17.0% vs 22.0% | −0.05 (negligible) | 6.5e-5 |
-| Scripts vs docs-only | 17.0% vs 16.5% | +0.01 (negligible) | 0.68 |
+**Reading:** script-bundling skills are reused about as widely as text-only skills. With 1.9M skills every p-value
+is tiny, so the effect size carries the result; the sign even flips without truncated listings. Don't claim either
+group is copied more. These are associations, not causes.
 
-**Reading:** the median copy count is 1 in every group, so the medians can't separate the groups. Report the share copied at least once.
-Script-bundling skills are copied about as often as text-only skills. The small gap comes from skills with *no* bundled files,
-which are copied slightly more often. The difference is statistically significant but negligible in size. These are associations, not causes.
+The sample's larger gap came from a sample skew (`results/full/sample_skew_check.txt`), so the sample's top-30
+pattern (many security skills sharing one script) does **not** hold on full data. The full top 30 is led by
+document, testing and skill-authoring skills whose names match a public vendor-published collection.
 
-**Top 30 (results/rq3_top30_script_skills_sample.csv):** led by caveman-compress (81 repos), security-ownership-map (72),
-confluence-expert (54) and docx-official (48). Nine of the 30 are security skills that each ship a single `scripts/agent.py`.
-They look like one generated collection, so flag them for the Risk 3 template/scaffolding labeling. *Never run these scripts.*
+## Threats to validity
+
+- Bundled files are recorded for one copy per skill, so labels describe that copy only.
+- Classification is by file extension, without reading content: a `.py` file counts as a script whether or not it
+  is ever run, and ambiguous extensions are mapped as `other` (`misc`). Unmapped extensions are reported in the summary.
+- 13.4% of folder listings are truncated, so some script files may be missing; the sensitivity run addresses this.
+- Copy count measures identical copies only; copies of a published collection count as reuse (Risk 3).
