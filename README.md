@@ -13,6 +13,19 @@ unzip data/sample/agent_skills_sample.zip -d data/sample
 
 The `data/` folder is not committed to Git.
 
+For the full dataset (about 13.4 GB), download the pinned Parquet revision. Every file is checked against its published SHA-256:
+```bash
+python src/download_full.py          # writes data/full/artifacts/, repos/, artifact_siblings/
+```
+
+## Reproducing all results
+One script rebuilds every table, figure and log in `results/` from the raw data, running the unit tests first and stopping at the first failure:
+```bash
+python src/run_all.py --dataset sample   # about 1 minute
+python src/run_all.py --dataset full     # about 1.5 hours, mostly RQ2 readability; run the sample first
+```
+Afterwards `git status` lists any committed result that did not reproduce; only the run-time line of the validation logs is expected to change. `python src/run_all.py --list` prints every step. The full run also writes the large shared inputs to `data/full/`: `copy_counts_full.csv`, its `.gz` copy and `skill_repo_pairs_full.csv.gz`. Data notes: `docs/data_notes.md`. Sample vs full numbers: `results/full/RESULTS_SHEET.md`.
+
 ## Structure
 - `notebooks/`: exploration
 - `src/`: analysis scripts
@@ -51,7 +64,7 @@ python src/rq1_concentration.py          # sample; writes results/rq1_*_sample.*
 python src/rq1_concentration.py --dataset full --input data/full/copy_counts_full.csv.gz
 python src/rq1_audit.py                  # full; writes results/rq1_audit_*
 ```
-The full runs need two files from the data team in `data/full/`: `copy_counts_full.csv.gz` and `skill_repo_pairs_full.csv.gz`. The audit checks whether high copy counts reflect deliberate reuse (Risk 3). It builds a labeling sheet for the top 50 skills (labels in `docs/rq1_audit_labels.csv`) and recomputes the metrics without bulk repos (repos holding at least 100 or 1,000 skills) and with skills labeled `template` collapsed to one copy. Results are descriptive, not causal.
+The full runs need two files in `data/full/`, `copy_counts_full.csv.gz` and `skill_repo_pairs_full.csv.gz`, which `src/run_all.py --dataset full` builds. The audit checks whether high copy counts reflect deliberate reuse (Risk 3). It builds a labeling sheet for the top 50 skills (labels in `docs/rq1_audit_labels.csv`) and recomputes the metrics without bulk repos (repos holding at least 100 or 1,000 skills) and with skills labeled `template` collapsed to one copy. Results are descriptive, not causal.
 
 ## Running RQ2 (skill properties)
 Compares "widely copied" skills (copy count at or above a cutoff) with "never copied" skills (copy count 1) on skill length, description length, heading / list-item / code-block counts, Flesch Reading Ease (prose only, code stripped, English skills only) and bundled files. Each property gets a Mann-Whitney U test with Cliff's delta (bundled files: chi-square test with an odds ratio), and p-values are Holm-adjusted across the properties tested at one cutoff.
@@ -59,13 +72,13 @@ Compares "widely copied" skills (copy count at or above a cutoff) with "never co
 python tests/test_rq2_features.py                       # sanity checks on small known inputs
 python src/rq2_features.py --min-copies 2 3             # sample; writes results/rq2_*_sample*
 ```
-It reads `results/copy_counts_sample.csv` and `data/sample/agent_skills_sample.db`. For the full dataset, download the `data/artifacts/` Parquet of the Hugging Face mirror (`mvaccargiu/gitskills`, revision `ebab174`) into `data/full/` and point `--parquet-dir` at the folder that contains the `artifacts/` subfolder (the mirror nests it under `data/`, so the path is `data/full/data`). The copy-count table may be plain or gzipped:
+It reads `results/copy_counts_sample.csv` and `data/sample/agent_skills_sample.db`. For the full dataset, `--parquet-dir` is the folder that contains `artifacts/` (`data/full` after `src/download_full.py`). The copy-count table may be plain or gzipped:
 ```bash
-python src/rq2_features.py --dataset full --parquet-dir data/full/data \
+python src/rq2_features.py --dataset full --parquet-dir data/full \
     --copy-counts data/full/copy_counts_full.csv.gz --min-copies 2 3 \
-    --readability-fraction 0.1 --out-dir results/full/rq2
+    --readability-fraction 1 --out-dir results/full/rq2
 ```
-`--readability-fraction` scores that share of skills for readability, chosen by hash prefix so reruns pick the same skills (1 scores all, about 80 minutes on the full data; 0.1 scores about 130,000 skills in a few minutes). Without `--min-copies` the cutoff is the 90th percentile of copy counts. Ties at the cutoff mean the widely-copied group can hold slightly more than its nominal share. Full-dataset results and the paper's RQ2 sections are in `results/full/rq2/` and `docs/rq2_*`. Results are associations, not causes.
+`--readability-fraction` scores that share of skills for readability, chosen by hash prefix so reruns pick the same skills (1 scores all, about an hour on the full data; 0.1 scores about 130,000 skills in a few minutes). The committed results score all skills: a fraction below 1 keeps the lowest hashes, where bulk repos can cluster (`results/full/sample_skew_check.txt`). Without `--min-copies` the cutoff is the 90th percentile of copy counts. Ties at the cutoff mean the widely-copied group can hold slightly more than its nominal share. Full-dataset results and the paper's RQ2 sections are in `results/full/rq2/` and `docs/rq2_*`. Results are associations, not causes.
 
 ## Working in This Repo
 1. Update your local copy: `git checkout main`, then `git pull`

@@ -149,3 +149,21 @@ results, apart from the order of tied extensions, rounding in the 16th digit of 
 
 - `src/check_sample_skew.py` writes `results/full/sample_skew_check.txt`.
 - RQ2 on the sample at cutoff >= 2: `src/run_rq2_cutoff.py` with `TOP_FRACTION` 0.20.
+
+# Final full-data runs, 2026-12-12
+
+All four final analysis branches (RQ1, RQ2, RQ3 and the RQ3 second-coder sheet) are merged into this
+branch, so every script below is the final version in `src/`. Same machine and environment as above,
+with the merged `requirements.txt` installed. All 6 test files pass. Times and memory are from `/usr/bin/time -l`.
+
+| Step | Command | Wall-clock | Peak memory footprint | Result |
+|---|---|---:|---:|---|
+| RQ1 | `python src/rq1_concentration.py --dataset full --input data/full/copy_counts_full.csv.gz` | 2.4 s | 0.79 GB | Byte-identical to the committed `results/rq1_*_full.*` |
+| RQ1 audit | `python src/rq1_audit.py` | 8.6 s | 2.78 GB | Byte-identical to the committed `results/rq1_audit_*` |
+| RQ2 | `python src/rq2_features.py --dataset full --parquet-dir data/full --copy-counts data/full/copy_counts_full.csv --min-copies 2 3 --readability-fraction 1` | 2,960 s (49 min) | 13.59 GB | Readability now scored for all 1,290,115 English skills, not a 10% subsample; every other number is unchanged |
+| RQ3 | `python src/rq3_scripts.py --label full --parquet-dir data/full` | 49 s | 6.44 GB | Final extension map: 232,805 script skills (was 232,146); unmapped files 0.7% (was 2.4%); the top 30 is unchanged |
+| RQ3 coding | `python src/rq3_kappa.py --single-coder` | <1 s | – | Unchanged |
+
+The RQ2 run needs most of a 16 GB machine's memory. The earlier RQ2 outputs from `src/run_rq2_cutoff.py`
+(`results/full/rq2/*_cutoff_ge*`) are removed: the final script's `--min-copies` option replaces them.
+`src/run_all.py` now runs every step in this log in order.
