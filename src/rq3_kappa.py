@@ -39,15 +39,40 @@ def landis_koch(k):
     return "almost perfect"
 
 
+def single(df, out):
+    """One coder only: no agreement statistic, categories come from coder_a."""
+    if (df.coder_a == "").any():
+        sys.exit(f"{int((df.coder_a == '').sum())} of {len(df)} rows lack coder_a.")
+    bad = sorted(set(df.coder_a) - set(CODES))
+    if bad:
+        sys.exit(f"Unknown codes {bad}; allowed: {CODES}")
+    counts = (df.groupby("coder_a").agg(skills=("name", "size"),
+                                        occurrences=("copy_count", lambda s: s.astype(int).sum()))
+              .reindex(CODES, fill_value=0).reset_index().rename(columns={"coder_a": "category"}))
+    os.makedirs(out, exist_ok=True)
+    counts.to_csv(os.path.join(out, "rq3_top30_categories_full.csv"), index=False)
+    text = "\n".join([f"Skills coded: {len(df)}",
+                      "Single coder (coder_a); no inter-rater agreement computed.",
+                      "", "Categories:", counts.to_string(index=False)])
+    with open(os.path.join(out, "rq3_coding_full.txt"), "w") as f:
+        f.write(text + "\n")
+    print(text)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sheet", default=os.path.join(REPO, "docs", "rq3_top30_coding_full.csv"))
     ap.add_argument("--out", default=os.path.join(REPO, "results", "full", "rq3"))
+    ap.add_argument("--single-coder", action="store_true",
+                    help="only coder_a is filled: skip kappa and count categories from coder_a")
     args = ap.parse_args()
 
     df = pd.read_csv(args.sheet, dtype=str, keep_default_na=False)
     for col in ("coder_a", "coder_b", "final"):
         df[col] = df[col].str.strip().str.upper()
+    if args.single_coder:
+        single(df, args.out)
+        return
     missing = df[(df.coder_a == "") | (df.coder_b == "")]
     if len(missing):
         sys.exit(f"{len(missing)} of {len(df)} rows still lack coder_a or coder_b. "
