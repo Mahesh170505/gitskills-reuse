@@ -27,10 +27,11 @@ python src/run_all.py --dataset full     # about 1 hour (RQ2 readability alone ~
 Afterwards `git status` lists any committed result that did not reproduce; only the run-time line of the validation logs is expected to change. `python src/run_all.py --list` prints every step. The full run also writes the large shared inputs to `data/full/`: `copy_counts_full.csv`, its `.gz` copy and `skill_repo_pairs_full.csv.gz`. Data notes: `docs/data_notes.md`. Sample vs full numbers: `results/full/RESULTS_SHEET.md`.
 
 ## Structure
-- `notebooks/`: exploration
-- `src/`: analysis scripts
-- `results/`: tables and figures
-- `paper/`: paper files
+- `src/`: analysis scripts (`run_all.py` runs every step)
+- `tests/`: unit tests with known answers
+- `results/`: tables, figures and logs (`results/full/` for the full dataset)
+- `docs/`: data notes, coding sheets and guides, and drafts of the paper's method and results sections
+- `paper/`: final paper files
 
 ## Project Goal
 Study how concentrated agent skill reuse is, which skill properties are associated with reuse, and how often copied skills bundle executable scripts.
@@ -41,19 +42,20 @@ Study how concentrated agent skill reuse is, which skill properties are associat
 3. How often do skills bundle executable scripts, and are they reused as widely as text-only skills?
 
 ## Expected Outputs
-- Reproducible analysis code in `src/` or `notebooks/`
+- Reproducible analysis code in `src/`, with unit tests in `tests/`
 - Tables and figures in `results/`
-- A paper in `paper/` using the IEEE conference template: 4 pages plus 1 page of references, with an ethics section before the conclusion
+- CS 520 final report: research-paper format, at most 10 pages excluding references and appendices, with a contributions appendix
+- Optional MSR 2027 Mining Challenge paper: 4 pages plus 1 page of references, double-anonymous
 
 ## Tasks and Owners
 | Task | Owner | Status |
 |---|---|---|
-| Check the schema and define the analysis population | Data pipeline | Done: copy-count table, 12 validation checks, full-dataset runs, results sheet |
+| Check the schema and define the analysis population | Data pipeline | Done: copy-count table, 12 validation checks, full-dataset runs, results sheet; Section 3.1 drafted |
 | RQ1: Reuse concentration | RQ1 analysis | Done on full data: concentration + copy-count audit; Sections 3.2 and 4.1 drafted |
 | RQ2: Skill properties and reuse | RQ2 analysis | Done on full data: length, description, structure, readability, bundled files, Holm; Sections 3.3 and 4.2 drafted |
 | RQ3: Bundled scripts | RQ3 analysis | Done on full data: script share, reuse comparison with Holm, top-30 categories (single coder); Sections 3.4 and 4.3 drafted |
 | Run final analyses on the full dataset | Data pipeline | Done for RQ1 to RQ3 |
-| Write the paper and replication package | All | In progress (RQ sections drafting; Introduction, Conclusion, References, editing to do) |
+| Write the report and replication package | All | Replication package done (`src/run_all.py`, fresh-clone test in `results/full_run_log.md`). Report: method and results sections drafted in `docs/`; Introduction, Related Work, Discussion, Conclusion and editing to do |
 
 ## Running RQ1 (reuse concentration)
 Measures how unevenly copies are spread across skills: the share of skills never copied, the share of occurrences held by the top 1% and 10% of skills, the Gini coefficient and the Lorenz curve. An occurrence is one skill in one repository.
