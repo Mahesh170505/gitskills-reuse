@@ -1,16 +1,26 @@
 # RQ3: coding the 30 most-copied script-bundling skills
 
 Input: `docs/rq3_top30_coding_full.csv`, built from `results/full/rq3/rq3_top30_script_skills_full.csv`.
-Output: `python src/rq3_kappa.py` turns the filled sheet into agreement statistics and a category table.
+Output: `python src/rq3_kappa.py --single-coder` turns the filled sheet into a category table
+(`results/full/rq3/rq3_top30_categories_full.csv` and `rq3_coding_full.txt`).
 
 ## Procedure
 
-1. Two coders work **independently**. Coder A fills `coder_a`, coder B fills `coder_b`. Don't look at the other column until both are complete.
-2. For each row, read the SKILL.md and the listed `script_files` on GitHub (`github_url`). **Never run any script**: they are untrusted code. The linked repo shows its current state, which can differ from the July 2026 snapshot, so check that the listed file names still match.
-3. Assign exactly **one** category code from the table below: the main job the scripts do for the skill.
-4. Run `python src/rq3_kappa.py` to compute Cohen's κ on the raw codes.
-5. Then discuss every disagreement, write the agreed code in `final`, and add a short reason in `notes`.
-6. Re-run `python src/rq3_kappa.py`. It reports κ (from `coder_a` vs `coder_b`) and the category counts (from `final`).
+The sheet is coded by **one coder**. Codes were first drafted with AI assistance from the script names, then checked
+by hand against each skill's SKILL.md.
+
+1. For each row, read the SKILL.md and the listed `script_files`. **Never run any script**: they are untrusted code.
+   The linked repo shows its current state, which can differ from the July 2026 snapshot: confirm that the SKILL.md
+   still has the same Git blob hash as `file_sha`, and if the repo is gone or changed, use another repo holding the
+   same hash.
+2. Assign exactly **one** category code from the table below, the main job the scripts do for the skill, in `coder_a`.
+   Copy it to `final`; `coder_b` stays empty.
+3. In `notes`, say what the SKILL.md shows the scripts doing. Mark close calls `BORDERLINE` and name the other
+   plausible code.
+4. Run `python src/rq3_kappa.py --single-coder` to count the categories from `coder_a`.
+
+The script still supports a second coder: fill `coder_b` independently, without looking at `coder_a`, and run
+`python src/rq3_kappa.py` without the flag to get Cohen's κ.
 
 ## Categories
 
@@ -32,9 +42,8 @@ Decision rules:
 
 ## Reporting
 
-Report κ with Landis and Koch's labels (κ ≥ 0.61 substantial, ≥ 0.81 almost perfect), the number of disagreements
-resolved, and the category counts from `final`. If κ < 0.61, refine the definitions above and recode **from scratch**
-rather than editing the old codes.
+Report the category counts (skills and occurrences per code) and the number of borderline rows. With one coder
+there is no inter-rater agreement: state this, and the AI-assisted first draft, as a threat to validity.
 
 Note for the write-up: many top-30 names (pdf, docx, xlsx, pptx, skill-creator, mcp-builder, webapp-testing,
 slack-gif-creator, algorithmic-art) match skills in a public vendor-published skill collection, and several appear more
