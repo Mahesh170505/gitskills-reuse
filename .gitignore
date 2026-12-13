@@ -3,3 +3,5 @@ data/
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
+# RQ3 per-skill labels on full data (113 MB, over the GitHub limit)
+results/full/rq3/rq3_skill_labels_full.csv

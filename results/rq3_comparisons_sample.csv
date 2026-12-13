@@ -1,5 +1,5 @@
-comparison,n_a,n_b,median_a,median_b,mean_a,mean_b,share_copied_a,share_copied_b,U,p_value,cliffs_delta,magnitude
-scripts vs text-only (all),1446,11544,1.0,1.0,1.881,1.79,0.1701,0.2256,7921810.0,1.2645777200554815e-05,-0.0509,negligible
-scripts vs text-only (excl. truncated folders),1354,9881,1.0,1.0,1.917,1.865,0.1699,0.2204,6368955.0,6.516481861480417e-05,-0.0479,negligible
-scripts vs docs-only,1446,1556,1.0,1.0,1.881,1.892,0.1701,0.1645,1131280.5,0.6831661323726701,0.0056,negligible
-scripts vs no bundled files,1446,8530,1.0,1.0,1.881,1.803,0.1701,0.2376,5779545.0,1.8143963604308168e-07,-0.0629,negligible
+comparison,n_a,n_b,median_a,median_b,mean_a,mean_b,share_copied_a,share_copied_b,U,p_value,cliffs_delta,magnitude,p_holm
+scripts vs text-only (all),1446,11544,1.0,1.0,1.881,1.79,0.1701,0.2256,7921810.0,1.2645777200554815e-05,-0.0509,negligible,3.793733160166445e-05
+scripts vs text-only (excl. truncated folders),1354,9881,1.0,1.0,1.917,1.865,0.1699,0.2204,6368955.0,6.51648186148042e-05,-0.0479,negligible,0.0001303296372296084
+scripts vs docs-only,1446,1556,1.0,1.0,1.881,1.892,0.1701,0.1645,1131280.5,0.6831661323726701,0.0056,negligible,0.6831661323726701
+scripts vs no bundled files,1446,8530,1.0,1.0,1.881,1.803,0.1701,0.2376,5779545.0,1.8143963604308165e-07,-0.0629,negligible,7.257585441723266e-07

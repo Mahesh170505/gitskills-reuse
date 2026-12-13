@@ -13,7 +13,8 @@ from pathlib import Path
 
 import duckdb
 
-DEFAULT_DB = Path(__file__).resolve().parent.parent / "data" / "sample" / "agent_skills_sample.db"
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DB = ROOT / "data" / "sample" / "agent_skills_sample.db"
 TABLES = ["artifacts", "repos", "artifact_siblings", "mining_runs"]
 LABEL = "[sample]"
 
@@ -393,7 +394,10 @@ def main():
     if not db_path.exists():
         sys.exit(f"Database not found: {db_path}")
     con = connect(db_path)
-    print(f"{LABEL} database: {db_path}")
+    # Print a path inside the repo, or just the file name, so saved output has no local folders.
+    full_path = db_path.resolve()
+    shown = full_path.relative_to(ROOT) if full_path.is_relative_to(ROOT) else db_path.name
+    print(f"{LABEL} database: {shown}")
     profile_tables(con)
     data_notes_facts(con)
     bundled_files_question(con)

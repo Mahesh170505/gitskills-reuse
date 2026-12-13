@@ -1,0 +1,238 @@
+Numbers for docs/data_notes.md (src/full_data_notes_queries.py)
+                                                                    sample            full
+
+## 2 artifacts: rows, then % null (and % empty string if any)
+  rows                                                              29,786       3,797,117
+  repo_full_name                                                      0.00            0.00
+  path                                                                0.00            0.00
+  filename                                                            0.00            0.00
+  location_class                                                      0.00            0.00
+  file_sha                                                            0.00            0.00
+  discovered_at                                                       0.00            0.00
+  content                                                            56.30           50.48
+  content_fetched                                                     0.00            0.00
+  frontmatter_valid                                                  56.30           50.48
+  name                                                               61.88           56.93
+  name (empty)                                                        0.00            0.00
+  description                                                        61.55           56.51
+  description (empty)                                                 0.02            0.02
+  body_chars                                                         56.30           50.48
+  history_fetched                                                     0.00            0.00
+  composition_fetched                                                 0.00            0.00
+  dedup_primary                                                       0.00            0.00
+  first_commit_at                                                    89.89           87.92
+  last_commit_at                                                     89.89           87.92
+  commit_count                                                       89.89           87.92
+  sibling_count                                                      56.34           50.52
+  sibling_bytes                                                      56.34           50.52
+  has_scripts                                                        56.34           50.52
+  has_references                                                     56.34           50.52
+  content_sha_ok                                                     56.30           50.48
+  composition_truncated                                              56.34           50.52
+  first_commit_author                                                89.89           87.92
+  first_commit_author_type                                           89.89           87.92
+  first_commit_author_type (empty)                                    1.46            1.65
+  first_commit_message                                               89.89           87.92
+  first_commit_message (empty)                                        0.00            0.00
+  last_commit_author                                                 89.89           87.92
+  last_commit_author_type                                            89.89           87.92
+  last_commit_author_type (empty)                                     1.46            1.66
+  last_commit_message                                                89.89           87.92
+  last_commit_message (empty)                                         0.00            0.00
+
+## 2 repos: rows, then % null (and % empty string if any)
+  rows                                                              11,841         282,200
+  full_name                                                           0.00            0.00
+  owner                                                               0.00            0.00
+  stars                                                               0.31            0.18
+  forks                                                               0.31            0.18
+  is_fork                                                             0.31            0.18
+  language                                                            0.31            0.18
+  language (empty)                                                    5.84           10.49
+  license                                                             0.31            0.18
+  license (empty)                                                    53.15           55.45
+  description                                                        40.13           40.09
+  created_at                                                          0.31            0.18
+  pushed_at                                                           0.31            0.18
+  metadata_fetched                                                    0.00            0.00
+
+## 2 artifact_siblings: rows, then % null (and % empty string if any)
+  rows                                                              47,829       7,264,865
+  repo_full_name                                                      0.00            0.00
+  artifact_path                                                       0.00            0.00
+  entry_name                                                          0.00            0.00
+  entry_type                                                          0.00            0.00
+  entry_size                                                          0.00            0.00
+  entry_sha                                                           0.00            0.00
+  content                                                            53.42           51.85
+  content_fetched                                                     0.00            0.00
+  skipped_reason                                                    100.00          100.00
+
+## 2 mining_runs
+  rows                                                                   7               -
+
+## RQ2 columns, representatives
+  representatives                                                   13,000       1,877,981
+  % null body_chars                                                   0.00            0.00
+  % null description                                                 12.00           12.17
+  % null frontmatter_valid                                            0.00            0.00
+  frontmatter_valid = 1                                             11,291       1,625,701
+  no composition                                                        10           1,544
+  % no composition                                                    0.08            0.08
+  description set, frontmatter invalid                                 149          23,639
+
+## RQ3 has_scripts / has_references, representatives
+  has_scripts = 1                                                    1,326         214,507
+  flagged without a code-extension file                                  0               0
+  flagged, untruncated, no scripts/ dir                                329          54,251
+  code-extension file, untruncated, not flagged                         55           8,961
+  has_references, untruncated, no references/ dir                    1,112         184,542
+  folders tested against the rules                                  12,990       1,876,437
+  has_scripts differs from 8-extension rule                              0               0
+  has_references differs from md/txt rule                                0               0
+
+## 2 repos without metadata
+  repos without metadata                                                37             515
+  ... with any other field set                                           0               0
+  ... with null owner                                                    0               0
+  repos with metadata_fetched <> 1                                       0               0
+  their artifacts rows                                                  67           7,525
+  their representatives                                                  5             787
+
+## 3 join integrity
+  artifacts rows without a repos row                                     0               0
+  sibling rows without an artifacts row                                  0               0
+
+## 4 hash
+  distinct file_sha                                                 13,000       1,877,981
+  null file_sha                                                          0               0
+  hashes without exactly one representative                              0               0
+  content_sha_ok = 1                                                12,849       1,851,135
+  content_sha_ok = 2                                                   151          26,804
+  content_sha_ok other                                                   0              42
+
+## 5 repository ID
+  owner mismatches                                                       0               0
+  names differing only in case                                           0               9
+  hashes at several paths in one repo                                1,708         193,594
+  repos affected                                                       869          18,289
+  (hash, repo) pairs affected                                        3,067         330,072
+  max paths in one repo                                                 96             981
+  raw rows                                                          29,786       3,797,117
+  sum of distinct-repo counts                                       23,413       3,127,142
+  extra rows                                                         6,373         669,975
+
+## 5 one repo under several names
+  groups with the same created_at and pushed_at                          8             241
+  repo names in those groups                                            16             484
+  skills whose copy_count is inflated                                    4             435
+  extra occurrences                                                      4             436
+
+## 6 bundled files
+  representatives with composition                                  12,990       1,876,437
+  non-representative rows                                           16,786       1,919,136
+  ... with composition                                                  16           2,360
+  ... with text                                                         16           2,348
+  sibling rows, representatives                                     47,816       7,260,037
+  sibling rows, non-representatives                                     13           4,828
+  non-representative files with sibling rows                             4             661
+  nested entry names                                                37,565       5,590,354
+  untruncated representatives                                       11,235       1,624,187
+  ... sibling_count = files                                         11,235       1,624,187
+  ... sibling_bytes = file bytes                                    11,235       1,624,187
+  representatives bundling nothing                                   8,530       1,194,164
+
+## 6 enriched non-representative rows vs their representative
+  rows                                                                  16           2,363
+  same text                                                             16           2,348
+  same parse                                                            16           2,348
+  same composition                                                      14           1,917
+  first discovered                                              2026-07-12      2026-07-09
+  last discovered                                               2026-07-14      2026-07-14
+  representative first discovered                               2026-07-20      2026-07-20
+  representative last discovered                                2026-07-20      2026-07-20
+
+## 7 forks, 8 language
+  repos                                                             11,841         282,200
+  forks                                                                  0               3
+  non-forks                                                         11,804         281,682
+  fork unknown                                                          37             515
+  named languages                                                      101             296
+  null language                                                         37             515
+  empty language                                                       691          29,601
+  % language missing                                                  6.15           10.67
+
+## 9 sample
+  lowest hash                                                     00000818        00000818
+  highest hash                                                    01b3e787        fffffd27
+  rows per content                                                    2.29            2.02
+
+## 11 can copies bundle different files?
+  hashes in 2+ repos                                                 2,854         306,088
+  ... composition in 2+ repos                                           12           1,834
+  ... sibling rows in 2+ repos                                           4             500
+  truncated listings                                                 1,755         252,250
+  copies in those groups                                            13,267       1,555,249
+  ... with composition                                               2,862         307,565
+  ... % with composition                                             21.57           19.78
+  comparable: majiayu000 mirror pairs                                    7             545
+  comparable: a listing is truncated                                     8             802
+  comparable: untruncated                                                4           1,032
+  untruncated: identical                                                 3             880
+  untruncated: different                                                 1             152
+  untruncated, not majiayu000                                            4           1,031
+  untruncated, not majiayu000: different                                 1             152
+
+## RQ3 top extensions, representatives
+  md                                                                19,249       2,801,901
+  py                                                                 4,261         618,987
+  json                                                               2,657         370,873
+  ts                                                                   926         234,442
+  sh                                                                   915         141,078
+  js                                                                   963         138,419
+  yaml                                                                 744         137,258
+  png                                                                  817         102,269
+  mdx                                                                  991          27,667
+
+## 2 location_class
+  skills-dir                                                        14,882       2,102,053
+  other                                                             12,539       1,321,412
+  canonical                                                          2,365         373,652
+
+## 2 entry_type
+  file                                                              39,046       5,858,945
+  dir                                                                8,783       1,405,920
+
+## 2 skipped_reason
+  (null)                                                            47,829       7,264,865
+
+## 2 commit author type, rows with history
+  User                                                               2,545         390,917
+  (empty)                                                              436          62,831
+  Bot                                                                   25           4,643
+  Organization                                                           4             153
+  Mannequin                                                              0               3
+
+## 8 languages
+  Python                                                             3,862          71,801
+  TypeScript                                                         2,706          67,104
+  (missing)                                                            728          30,116
+  JavaScript                                                         1,186          23,938
+  Shell                                                                876          19,780
+  HTML                                                                 549          12,187
+  Rust                                                                 311           8,371
+  Go                                                                   268           8,094
+  C#                                                                   207           5,168
+  Java                                                                 102           3,172
+  PHP                                                                   61           3,115
+  PowerShell                                                            97           2,136
+  Dart                                                                  85           2,047
+  C++                                                                   61           2,022
+  Swift                                                                 53           1,947
+  Kotlin                                                                55           1,940
+  Lua                                                                   69           1,642
+  Jupyter Notebook                                                      64           1,717
+
+## 4 recomputed git blob SHA-1 = file_sha
+  match                                                             13,000       1,877,939
+  representatives with text                                         13,000       1,877,981

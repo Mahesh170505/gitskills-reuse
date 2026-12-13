@@ -1,0 +1,34 @@
+[sample] 13,000 unique skills
+  data frontmatter_status     n    share
+sample                 ok 11291 0.868538
+sample            missing  1153 0.088692
+sample          malformed   556 0.042769
+[sample] skills with no description: 1,560; no folder listing: 10
+[sample] readability scored for 8,927 skills (English, prose only; fraction sampled = 1)
+[sample] cutoff: widely copied = copy_count >= 2
+group
+never    10146
+wide      2854
+  data                         property  n_wide  n_never  median_wide  median_never   mean_wide  mean_never  cliffs_delta     effect      p_value  share_wide  share_never  odds_ratio       p_holm  cutoff
+sample                       body_chars    2854    10146  4649.000000   4455.000000 7099.917309 6735.871082      0.051690 negligible 2.387034e-05         NaN          NaN         NaN 2.387034e-05     2.0
+sample               description_length    2535     8905   193.000000    207.000000  232.972387  257.157889     -0.065950 negligible 3.895307e-07         NaN          NaN         NaN 7.790614e-07     2.0
+sample                    heading_count    2854    10146    12.000000     10.000000   15.318851   12.809679      0.151489      small 2.767984e-35         NaN          NaN         NaN 1.660790e-34     2.0
+sample                  list_item_count    2854    10146    24.000000     21.000000   35.556412   31.197812      0.066575 negligible 5.227762e-08         NaN          NaN         NaN 1.568328e-07     2.0
+sample                 code_block_count    2854    10146     3.000000      1.000000    5.884373    4.386951      0.106209 negligible 6.997342e-19         NaN          NaN         NaN 3.498671e-18     2.0
+sample              flesch_reading_ease    1931     6996    43.124075     48.712765   38.984615   45.362389     -0.191872      small 3.152582e-38         NaN          NaN         NaN 2.206807e-37     2.0
+sample                has_bundled_files    2850    10140          NaN           NaN         NaN         NaN           NaN        NaN 4.457150e-12    0.288772     0.358679    0.726184 1.782860e-11     2.0
+sample has_bundled_files_excl_truncated    2408     8827          NaN           NaN         NaN         NaN           NaN        NaN 1.613737e-09    0.301495     0.368075    0.741279          NaN     2.0
+[sample] cutoff: widely copied = copy_count >= 3
+group
+never           10146
+wide             1495
+(in between)     1359
+  data                         property  n_wide  n_never  median_wide  median_never   mean_wide  mean_never  cliffs_delta     effect      p_value  share_wide  share_never  odds_ratio       p_holm  cutoff
+sample                       body_chars    1495    10146  5343.000000   4455.000000 7481.564548 6735.871082      0.089506 negligible 2.195081e-08         NaN          NaN         NaN 6.585242e-08     3.0
+sample               description_length    1443     8905   192.000000    207.000000  227.979903  257.157889     -0.076341 negligible 3.172950e-06         NaN          NaN         NaN 6.345901e-06     3.0
+sample                    heading_count    1495    10146    13.000000     10.000000   16.197324   12.809679      0.189929      small 1.405392e-32         NaN          NaN         NaN 8.432354e-32     3.0
+sample                  list_item_count    1495    10146    22.000000     21.000000   35.077592   31.197812      0.038915 negligible 1.495259e-02         NaN          NaN         NaN 1.495259e-02     3.0
+sample                 code_block_count    1495    10146     4.000000      1.000000    6.935786    4.386951      0.207990      small 2.996583e-40         NaN          NaN         NaN 2.097608e-39     3.0
+sample              flesch_reading_ease     990     6996    44.320533     48.712765   43.033472   45.362389     -0.138807 negligible 1.443408e-12         NaN          NaN         NaN 7.217041e-12     3.0
+sample                has_bundled_files    1492    10140          NaN           NaN         NaN         NaN           NaN        NaN 3.355347e-09    0.280161     0.358679    0.696359 1.342139e-08     3.0
+sample has_bundled_files_excl_truncated    1399     8827          NaN           NaN         NaN         NaN           NaN        NaN 7.810326e-11    0.278056     0.368075    0.661717          NaN     3.0

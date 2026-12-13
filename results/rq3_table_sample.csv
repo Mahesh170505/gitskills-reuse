@@ -1,0 +1,5 @@
+label,skills,share_of_skills,share_copied_2plus,mean_copy_count,occurrences
+Scripts,1446,0.1113,0.1701,1.881,2720
+Docs only,1556,0.1198,0.1645,1.892,2944
+Other files,1458,0.1122,0.2202,1.606,2341
+Nothing,8530,0.6567,0.2376,1.803,15377

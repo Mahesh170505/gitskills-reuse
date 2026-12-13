@@ -1,0 +1,48 @@
+[full] validating existing data/full/copy_counts_full.csv (303,038,860 bytes), not rebuilt
+
+[full] VALIDATION (data/full/copy_counts_full.csv)
+  PASS  rows = distinct file_sha in raw data             1,877,981 vs 1,877,981
+  PASS  file_sha unique                                  1,877,981 distinct of 1,877,981
+  PASS  no null/empty file_sha                           0 null/empty
+  PASS  every copy_count >= 1                            min 1, max 951
+  PASS  row_count >= copy_count                          0 violations
+  PASS  1 <= owner_count <= copy_count                   0 violations
+  PASS  SUM(copy_count) = distinct (sha, repo) pairs     3,127,142 vs 3,127,142
+  PASS  SUM(row_count) = raw rows                        3,797,117 vs 3,797,117
+  PASS  copy_count matches independent recount           0 mismatches
+  PASS  every hash has a representative                  0 missing
+  PASS  rep_repo/rep_path point to the dedup_primary row 1,877,981 of 1,877,981
+  PASS  dataset label = 'full'                           0 wrong
+
+[full] total occurrences (SUM copy_count, distinct repos) = 3,127,142; raw (repo, path) rows = 3,797,117; unique skills = 1,877,981
+
+[full] spot check 'single copy': 00000818feedfd1e1d22f6bb42362f0c4e5213e4
+  table: copy_count=1 row_count=1 owner_count=1 | raw recount: repos=1 rows=1 owners=1 -> MATCH
+    * alas-poor-ophelia/windrose-md  .claude/skills/obsidian-bridge/SKILL.md
+
+[full] spot check 'same repo, several paths': 000096e7cdc7bcd4a8031e889dd6021e7bc05fb7
+  table: copy_count=3 row_count=11 owner_count=3 | raw recount: repos=3 rows=11 owners=3 -> MATCH
+      diegosouzapw/awesome-omni-skill  skills/data-ai/invalid-yaml-with-unclosed-bracket-majiayu000/SKILL.md
+      diegosouzapw/awesome-omni-skill  skills/data-ai/invalid-yaml-with-unclosed-bracket/SKILL.md
+      diegosouzapw/awesome-omni-skill  skills/machine-learning/invalid-yaml-with-unclosed-bracket/SKILL.md
+      majiayu000/claude-skill-registry-data  data/invalid-yaml-syntax/SKILL.md
+      majiayu000/claude-skill-registry-data  data/invalid-yaml-with-unclosed-bracket/SKILL.md
+      majiayu000/claude-skill-registry-data  development/unknown-majiayu000-claude-skill-registr-72/SKILL.md
+      majiayu000/claude-skill-registry-data  other/invalid-yaml-syntax-majiayu000-claude-skill-registr/SKILL.md
+      majiayu000/claude-skill-registry-data  other/invalid-yaml-syntax-maxvaega-skillkit-4b9aad73/SKILL.md
+      majiayu000/claude-skill-registry-data  other/invalid-yaml-syntax-maxvaega-skillkit/SKILL.md
+      majiayu000/claude-skill-registry-data  other/invalid-yaml-syntax/SKILL.md
+    * maxvaega/skillkit  tests/fixtures/skills/invalid-yaml-syntax/SKILL.md
+
+[full] spot check 'several repos, one path each': 0000e45054402785f95f8bfc454b1774dd8b839e
+  table: copy_count=7 row_count=7 owner_count=6 | raw recount: repos=7 rows=7 owners=6 -> MATCH
+    * 26zl/cybersec-toolkit  .claude/skills/implementing-identity-governance-with-sailpoint/SKILL.md
+      WorkNFlow/security-skills  implementing-identity-governance-with-sailpoint/SKILL.md
+      henriquescastilho/my-claude  .claude/skills/implementing-identity-governance-with-sailpoint/SKILL.md
+      kaviyarasu2007/Master_  skills/implementing-identity-governance-with-sailpoint/SKILL.md
+      megawesley2015-lang/Sos-Pet  .claude/skills/implementing-identity-governance-with-sailpoint/SKILL.md
+      ogiboy/agentic-trader  .agents/skills/implementing-identity-governance-with-sailpoint/SKILL.md
+      ogiboy/portfolio-app  .agents/skills/implementing-identity-governance-with-sailpoint/SKILL.md
+  (* = representative, dedup_primary = 1)
+
+[full] total time 1.3s, peak RSS 1718 MB, validation PASSED
