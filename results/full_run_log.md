@@ -165,7 +165,8 @@ with the merged `requirements.txt` installed. All 6 test files pass. Times and m
 | RQ3 coding | `python src/rq3_kappa.py --single-coder` | <1 s | – | Unchanged |
 
 The RQ2 run needs most of a 16 GB machine's memory. The earlier RQ2 outputs from `src/run_rq2_cutoff.py`
-(`results/full/rq2/*_cutoff_ge*`) are removed: the final script's `--min-copies` option replaces them.
+(`results/full/rq2/*_cutoff_ge*`) and the wrapper script itself are removed: the final script's `--min-copies` option replaces them.
+The Dec 8 entries above that mention `src/run_rq2_cutoff.py` record how those earlier runs were made.
 `src/run_all.py` now runs every step in this log in order.
 
 ## Fresh-clone test (2026-12-12)
