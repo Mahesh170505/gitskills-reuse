@@ -19,7 +19,7 @@ All effect sizes below are from the full dataset at the `>=3` cutoff (133,464 wi
 | Skill length | Slightly longer | +0.12, negligible |
 | List-item count | Slightly more items | +0.05, negligible |
 | Description length | Barely shorter | -0.01, negligible |
-| Readability (Flesch) | Slightly harder to read | -0.12, negligible |
+| Readability (Flesch) | Slightly harder to read | -0.10, negligible |
 | Bundles files | More likely to bundle files | OR 1.39, modest |
 
 **Bottom line:** no single surface property separates widely copied skills from never-copied ones by more than a small margin. The strongest signals are structural (more headings and code blocks), and even those are only small effects. Reuse is not explained by any one property we measured.
@@ -73,7 +73,7 @@ At the `>=2` cutoff the pattern is the same but weaker (headings +0.14, code blo
 
 ### Readability
 
-Widely copied skills are slightly harder to read: median Flesch Reading Ease 44.9 vs 48.5 (delta -0.12, negligible, at `>=3`). The effect is larger at the `>=2` cutoff (delta -0.21, small). Readability was scored for 130,144 skills (a deterministic 10% sample by content hash, English prose only; the rest were non-English or too short).
+Widely copied skills are slightly harder to read: median Flesch Reading Ease 45.4 vs 48.4 (delta -0.10, negligible, at `>=3`). The effect is larger at the `>=2` cutoff (delta -0.21, small). Readability was scored for 1,290,115 skills (every skill that passes the English check and has prose left after code is stripped).
 
 The direction fits the structure result, since longer, more code-heavy skills score lower on a prose readability formula. The effect is small to negligible, and the formula's fit to technical content is itself a threat to validity (see below).
 
@@ -116,4 +116,3 @@ No single surface property separates widely copied skills from never-copied ones
 3. **Copy count is not deliberate reuse.** Identical files also arise from templates and scaffolding tools, which inflate copy counts without reflecting a choice to reuse a skill.
 4. **Sample skew.** The sample is drawn by lowest content hash and is over-weighted toward one bulk repository, which reversed the bundled-files direction. Full-dataset numbers are the ones to report.
 5. **Coverage.** GitHub code search indexes default branches only, misses most forks, and skips very large files, so every count is a lower bound.
-6. **Readability subsample.** Readability is scored on a deterministic 10% sample of skills by content hash, not all of them, so its counts are smaller than the other properties. The subsample is reproducible and large (130,144 skills), and the effect sizes are stable, but readability is the one property not measured on every skill.

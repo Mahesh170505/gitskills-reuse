@@ -14,7 +14,7 @@ For each skill we measure seven properties of its representative copy: body leng
 
 ## Results
 
-Widely copied skills are more structured. They carry more headings (median 13 vs 10, delta +0.18) and more code blocks (median 3 vs 2, delta +0.16), both small effects and the clearest signals in RQ2. They are slightly longer (median 5,896 vs 4,548 characters, delta +0.12), but length, list-item count and description length are all negligible, and description length even points the other way (median 202 vs 208, delta -0.01). Widely copied skills are also slightly harder to read, with a median Flesch Reading Ease of 44.9 vs 48.5 (delta -0.12, negligible at this cutoff, and -0.21, small, at the at-least-2 cutoff). Every p-value is below 0.001 after Holm correction; the full comparison is in Table 3.
+Widely copied skills are more structured. They carry more headings (median 13 vs 10, delta +0.18) and more code blocks (median 3 vs 2, delta +0.16), both small effects and the clearest signals in RQ2. They are slightly longer (median 5,896 vs 4,548 characters, delta +0.12), but length, list-item count and description length are all negligible, and description length even points the other way (median 202 vs 208, delta -0.01). Widely copied skills are also slightly harder to read, with a median Flesch Reading Ease of 45.4 vs 48.4 (delta -0.10, negligible at this cutoff, and -0.21, small, at the at-least-2 cutoff). Every p-value is below 0.001 after Holm correction; the full comparison is in Table 3.
 
 **Table 3. RQ2 property comparison (full dataset, widely copied = copy count at least 3, n = 133,464; never copied, n = 1,571,893). All Holm-corrected p-values are below 0.001.**
 
@@ -25,7 +25,7 @@ Widely copied skills are more structured. They carry more headings (median 13 vs
 | Skill length (chars) | 5,896 | 4,548 | delta +0.12 | negligible |
 | List-item count | 22 | 21 | delta +0.05 | negligible |
 | Description length (chars) | 202 | 208 | delta -0.01 | negligible |
-| Readability (Flesch) | 44.9 | 48.5 | delta -0.12 | negligible |
+| Readability (Flesch) | 45.4 | 48.4 | delta -0.10 | negligible |
 | Bundles files | 43.9% | 36.0% | odds ratio 1.39 | modest |
 
 The bundled-files association reverses between the sample and the full data. On the sample, widely copied skills bundle files less often than never-copied ones (odds ratio 0.70); on the full data they bundle them more often (43.9% vs 36.0%, odds ratio 1.39). Excluding skills whose folder listing is truncated leaves the direction unchanged (44.7% vs 36.7%, odds ratio 1.39). The sample result was driven by one over-represented repository (Section 3.1); the full-data effect is stable but modest. Figure 3 shows the length and readability distributions for the two groups.
@@ -40,7 +40,7 @@ Widely copied skills look slightly more developed than never-copied ones: a litt
 
 ## Threats to validity (RQ2)
 
-- **Readability formula (construct).** Flesch Reading Ease was designed for ordinary English prose, not for technical instructions aimed at an agent. We strip code blocks and score English skills only, but inline jargon, file paths and command names remain, the English filter is a heuristic, and a readable score may not reflect how usable a skill is for an agent. We treat readability as indicative only, and we score it on a 10% sample of skills rather than all of them.
+- **Readability formula (construct).** Flesch Reading Ease was designed for ordinary English prose, not for technical instructions aimed at an agent. We strip code blocks and score English skills only, but inline jargon, file paths and command names remain, the English filter is a heuristic, and a readable score may not reflect how usable a skill is for an agent. We treat readability as indicative only.
 - **One copy per skill (construct).** Bundled-file and structure properties come from each skill's single representative copy. The dataset does not record whether other copies bundle the same files, so these properties describe one copy per unique skill, not every occurrence.
 - **Copy count is not deliberate reuse (construct).** Identical files also arise from templates and scaffolding tools, which inflate copy counts without reflecting a choice to reuse a skill.
 - **Cutoff choice (internal).** The at-least-3 cutoff is a judgement call, made because the 90th percentile is 2. Every effect has the same direction at the at-least-2 cutoff, so the finding does not depend on the choice.

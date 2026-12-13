@@ -52,9 +52,9 @@ It reads `results/copy_counts_sample.csv` and `data/sample/agent_skills_sample.d
 ```bash
 python src/rq2_features.py --dataset full --parquet-dir data/full/data \
     --copy-counts data/full/copy_counts_full.csv.gz --min-copies 2 3 \
-    --readability-fraction 0.1 --out-dir results/full/rq2
+    --readability-fraction 1 --out-dir results/full/rq2
 ```
-`--readability-fraction` scores that share of skills for readability, chosen by hash prefix so reruns pick the same skills (1 scores all, about 80 minutes on the full data; 0.1 scores about 130,000 skills in a few minutes). Without `--min-copies` the cutoff is the 90th percentile of copy counts. Ties at the cutoff mean the widely-copied group can hold slightly more than its nominal share. Full-dataset results and the paper's RQ2 sections are in `results/full/rq2/` and `docs/rq2_*`. Results are associations, not causes.
+`--readability-fraction` scores that share of skills for readability, chosen by hash prefix so reruns pick the same skills (1 scores all, about 50 minutes and 14 GB of memory on the full data, and is what the reported results use; 0.1 scores about 130,000 skills in a few minutes, but the lowest hash prefixes are not a random sample). Without `--min-copies` the cutoff is the 90th percentile of copy counts. Ties at the cutoff mean the widely-copied group can hold slightly more than its nominal share. Full-dataset results and the paper's RQ2 sections are in `results/full/rq2/` and `docs/rq2_*`. Results are associations, not causes.
 
 ## Working in This Repo
 1. Update your local copy: `git checkout main`, then `git pull`
