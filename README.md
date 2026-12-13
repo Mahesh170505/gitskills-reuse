@@ -50,8 +50,8 @@ Study how concentrated agent skill reuse is, which skill properties are associat
 |---|---|---|
 | Check the schema and define the analysis population | Data pipeline | Done: copy-count table, 12 validation checks, full-dataset runs, results sheet |
 | RQ1: Reuse concentration | RQ1 analysis | Done on full data: concentration + copy-count audit; Sections 3.2 and 4.1 drafted |
-| RQ2: Skill properties and reuse | RQ2 analysis | Done on full data: length, description, structure, readability, bundled files, Holm; Sections 3.3 and 4.2 drafted. Open: top-30 coding (needs RQ3 categories) |
-| RQ3: Bundled scripts | RQ3 analysis | Analysis done on full data; top-30 categorization and Sections 3.4 and 4.3 in progress |
+| RQ2: Skill properties and reuse | RQ2 analysis | Done on full data: length, description, structure, readability, bundled files, Holm; Sections 3.3 and 4.2 drafted |
+| RQ3: Bundled scripts | RQ3 analysis | Done on full data: script share, reuse comparison with Holm, top-30 categories (single coder); Sections 3.4 and 4.3 drafted |
 | Run final analyses on the full dataset | Data pipeline | Done for RQ1 to RQ3 |
 | Write the paper and replication package | All | In progress (RQ sections drafting; Introduction, Conclusion, References, editing to do) |
 
@@ -79,6 +79,17 @@ python src/rq2_features.py --dataset full --parquet-dir data/full \
     --readability-fraction 1 --out-dir results/full/rq2
 ```
 `--readability-fraction` scores that share of skills for readability, chosen by hash prefix so reruns pick the same skills (1 scores all, about an hour on the full data; 0.1 scores about 130,000 skills in a few minutes). The committed results score all skills: a fraction below 1 keeps the lowest hashes, where bulk repos can cluster (`results/full/sample_skew_check.txt`). Without `--min-copies` the cutoff is the 90th percentile of copy counts. Ties at the cutoff mean the widely-copied group can hold slightly more than its nominal share. Full-dataset results and the paper's RQ2 sections are in `results/full/rq2/` and `docs/rq2_*`. Results are associations, not causes.
+
+## Running RQ3 (bundled scripts)
+Labels each unique skill by the files bundled next to it (scripts, docs only, other files, nothing), classifying files by extension with `docs/extension_map.csv`. An extensionless file starting with `#!` counts as a script; bundled files are never run. Copy counts of script-bundling and text-only skills are compared with a Mann-Whitney U test and Cliff's delta, Holm-adjusted across four comparisons, with a sensitivity run that excludes truncated folder listings. The 30 most-copied script-bundling skills are coded by the job their scripts do (`docs/rq3_coding_guide.md`, `docs/rq3_top30_coding_full.csv`).
+```bash
+python tests/test_rq3_scripts.py && python tests/test_rq3_kappa.py
+python src/rq3_scripts.py --label sample                 # writes results/rq3_*_sample.*
+python src/rq3_scripts.py --label full --parquet-dir data/full \
+    --copy-counts data/full/copy_counts_full.csv.gz --out results/full/rq3
+python src/rq3_kappa.py --single-coder                   # top-30 category table
+```
+Without the full mirror, `python src/fetch_rq3_parquet.py --out data/full_rq3` streams only the columns RQ3 reads (about 340 MB, bundled file contents cut to 2 characters); then pass `--parquet-dir data/full_rq3`. The full run takes under a minute. `results/full/rq3/rq3_skill_labels_full.csv` (113 MB) is git-ignored. Details: `docs/rq3_notes.md`. Results are associations, not causes.
 
 ## Working in This Repo
 1. Update your local copy: `git checkout main`, then `git pull`
