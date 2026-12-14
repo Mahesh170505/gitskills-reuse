@@ -274,11 +274,16 @@ def make_chart(df, label, path):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    # Structure counts (headings, code blocks) carry the clearest signal, so show them
+    # alongside the size and readability panels rather than length and readability alone.
     panels = [("body_chars", "Skill length (chars)", True),
+              ("heading_count", "Headings", False),
+              ("code_block_count", "Code blocks", False),
               ("description_length", "Description length (chars)", True),
+              ("list_item_count", "List items", False),
               ("flesch_reading_ease", "Flesch Reading Ease", False)]
-    fig, axes = plt.subplots(1, len(panels), figsize=(9.5, 3.2))
-    for ax, (col, title, log) in zip(axes, panels):
+    fig, axes = plt.subplots(2, 3, figsize=(10, 6))
+    for ax, (col, title, log) in zip(axes.ravel(), panels):
         data = [df.loc[df["group"] == g, col].dropna() for g in ("never", "wide")]
         if log:
             data = [d.clip(lower=1) for d in data]
